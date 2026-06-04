@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HORA — 인트로 변주 4종</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"/>
+<style>
+@font-face{font-family:'Boldonse';font-weight:400;font-display:swap;src:url('../assets/boldonse.woff2') format('woff2');}
+:root{--orange:#FD7726;--teal:#00E5CC;--cream:#FAF6F0;--ink:#0A0908;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--ink);color:var(--cream);font-family:'Pretendard',sans-serif;font-synthesis:none;word-break:keep-all;min-height:100vh;}
+.bd{font-family:'Boldonse','Pretendard',sans-serif;}
+.wrap{max-width:1200px;margin:0 auto;padding:clamp(40px,8vh,90px) clamp(20px,5vw,56px);}
+header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:18px;margin-bottom:clamp(36px,6vh,64px);}
+.eyebrow{font-family:'Boldonse','Pretendard',sans-serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;display:flex;align-items:center;gap:12px;color:var(--orange);}
+.eyebrow::before{content:"";width:30px;height:1.5px;background:var(--orange);}
+h1{font-family:'Boldonse','Pretendard',sans-serif;font-size:clamp(30px,5vw,60px);line-height:1;margin-top:18px;letter-spacing:-.02em;}
+header p{font-size:14px;opacity:.6;max-width:30ch;line-height:1.6;}
+.feat{position:relative;display:grid;grid-template-columns:1.3fr 1fr;gap:0;border:1.5px solid var(--orange);border-radius:4px;
+  overflow:hidden;text-decoration:none;color:inherit;margin-bottom:18px;min-height:280px;transition:transform .5s cubic-bezier(.16,1,.3,1);}
+.feat:hover{transform:translateY(-8px);}
+.feat .ft-l{padding:36px;display:flex;flex-direction:column;justify-content:space-between;}
+.feat .tag{display:inline-flex;align-items:center;gap:8px;font-family:'Boldonse','Pretendard',sans-serif;font-size:11px;letter-spacing:.16em;color:var(--orange);}
+.feat .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--orange);}
+.feat .ft-nm{font-family:'Boldonse','Pretendard',sans-serif;font-size:clamp(30px,4.4vw,52px);line-height:1.16;letter-spacing:-.02em;margin-top:16px;}
+.feat .ft-ko{font-size:14px;opacity:.7;margin-top:14px;line-height:1.6;max-width:42ch;}
+.feat .go{margin-top:22px;font-family:'Boldonse','Pretendard',sans-serif;font-size:12px;letter-spacing:.1em;color:var(--orange);}
+.feat .ft-r{position:relative;background:#070605;display:flex;align-items:center;justify-content:center;border-left:1.5px solid rgba(255,255,255,.08);}
+.feat .ft-r .sunbig{width:62%;}
+.feat .ft-r .sunbig svg{width:100%;animation:spin 22s linear infinite;transform-origin:50% 50%;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.feat .ft-r .pill{position:absolute;bottom:18px;font-size:11px;letter-spacing:.1em;opacity:.5;}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+@media (max-width:720px){.feat{grid-template-columns:1fr;}.feat .ft-r{min-height:200px;}}
+.card{position:relative;border:1.5px solid rgba(255,255,255,.14);border-radius:4px;padding:34px;min-height:300px;
+  display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;text-decoration:none;color:inherit;
+  transition:transform .5s cubic-bezier(.16,1,.3,1),background .35s,color .35s,border-color .35s;}
+.card:hover{transform:translateY(-8px);}
+.card .no{font-family:'Boldonse','Pretendard',sans-serif;font-size:13px;opacity:.6;}
+.card .sun{position:absolute;right:-30px;top:-30px;width:150px;opacity:.16;transition:opacity .35s,transform .6s cubic-bezier(.16,1,.3,1);}
+.card:hover .sun{opacity:.32;transform:rotate(40deg);}
+.card .nm{font-family:'Boldonse','Pretendard',sans-serif;font-size:clamp(24px,3vw,36px);line-height:1.04;letter-spacing:-.02em;margin-top:auto;}
+.card .ko{font-size:14px;opacity:.65;margin-top:10px;line-height:1.5;}
+.card .go{margin-top:22px;font-family:'Boldonse','Pretendard',sans-serif;font-size:12px;letter-spacing:.1em;display:inline-flex;align-items:center;gap:8px;}
+/* per-card moods (flat, no gradient) */
+.card.c1:hover{background:var(--ink);border-color:var(--orange);}
+.card.c1 .go{color:var(--orange);}
+.card.c2:hover{background:var(--cream);color:var(--ink);border-color:var(--cream);}
+.card.c2 .sun path{fill:var(--ink)!important;}
+.card.c3:hover{background:var(--teal);color:var(--ink);border-color:var(--teal);}
+.card.c3 .go{color:var(--teal);}.card.c3:hover .go{color:var(--ink);}
+.card.c4:hover{background:var(--orange);color:var(--ink);border-color:var(--orange);}
+.foot{margin-top:40px;display:flex;justify-content:space-between;font-size:12px;opacity:.5;flex-wrap:wrap;gap:12px;}
+.foot a{color:var(--orange);}
+@media (max-width:720px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Intro Variations</div>
+      <h1>인트로 5종</h1>
+    </div>
+    <p>스크롤하면 각자 다른 방식으로 <b>진짜 HORA 로고</b>(해=O)가 완성됩니다. 하나 골라주세요 — 본 사이트 오프닝으로 정식 통합할게요.</p>
+  </header>
+  <a class="feat" href="intro6-orbit.html" target="_blank">
+    <div class="ft-l">
+      <div><div class="tag">Loader · Radial Type · NEW</div>
+        <div class="ft-nm">궤도<br/>Orbit</div></div>
+      <div><div class="ft-ko">로딩 카운터(0→100%)와 함께 원형 타이포 링 3개가 회전하며 감겨 들고, 완성되면 중앙에 <b>진짜 HORA 해(O)</b>가 허브로 피어납니다. 커서엔 은은히 반응. 방사형 로고를 방사형 타이포의 중심에 둔 구성.</div>
+      <div class="go">보기 →</div></div>
+    </div>
+    <div class="ft-r"><div class="sunbig" data-sun></div><div class="pill">로딩 · 원형 타이포 · 진짜 로고</div></div>
+  </a>
+  <div class="grid">
+    <a class="card c1" href="intro1-sun.html" target="_blank">
+      <div class="no">01</div><div class="sun" data-sun></div>
+      <div><div class="nm">Sun's<br/>Voyage</div><div class="ko">해의 항해 — 해가 하루를 항해하다 로고의 O로 안착. 플랫 컬러로 시간이 흐름.</div><div class="go">보기 →</div></div>
+    </a>
+    <a class="card c2" href="intro2-line.html" target="_blank">
+      <div class="no">02</div><div class="sun" data-sun></div>
+      <div><div class="nm">One<br/>Line</div><div class="ko">한 선으로 — 선 하나가 로고를 라인 드로잉으로 그려내고 채움. 라이트·미니멀.</div><div class="go">보기 →</div></div>
+    </a>
+    <a class="card c3" href="intro3-type.html" target="_blank">
+      <div class="no">03</div><div class="sun" data-sun></div>
+      <div><div class="nm">Kinetic<br/>Type</div><div class="ko">키네틱 타이포 — 시간 단어가 스윕하고 흩어진 글자가 로고로 조립. fromanother 풍.</div><div class="go">보기 →</div></div>
+    </a>
+    <a class="card c4" href="intro4-bootup.html" target="_blank">
+      <div class="no">04</div><div class="sun" data-sun></div>
+      <div><div class="nm">Boot<br/>-up</div><div class="ko">깨어나는 월패드 — 월패드가 그려지고 부팅·인사말 타이핑 후 로고로 전환. 제품 주도.</div><div class="go">보기 →</div></div>
+    </a>
+  </div>
+  <div class="foot"><span>HORA — a sub brand of KOCOM</span><a href="../index.html">← 본 사이트</a></div>
+</div>
+<script src="_logo.js"></script>
+<script>
+document.querySelectorAll('[data-sun]').forEach(el=>{el.innerHTML=HORA.sun('#FD7726');el.querySelector('svg').style.width='100%';});
+</script>
+</body>
+</html>

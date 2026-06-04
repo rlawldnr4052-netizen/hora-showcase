@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HORA Wall Pad</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<style>
+@font-face{font-family:'Boldonse';font-style:normal;font-weight:400;font-display:block;src:url('assets/boldonse.woff2') format('woff2');}
+:root{
+  --orange:#fd7726; --teal:#00e5cc; --cream:#fff9ed; --cream2:#fff6ee; --ink:#2f2518;
+  --cal:#ffd98e; --tel:#ffec8e; --line:#fd7726; --muted:rgba(47,37,24,.55);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;background:#1d1c1a;overflow:hidden;}
+body{font-family:'Pretendard',-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+.bold{font-family:'Boldonse',sans-serif;font-weight:400;}
+
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1406px;transform-origin:center center;transform:translate(-50%,-50%) scale(1);}
+.frame{position:absolute;inset:0;}
+.bezel{position:absolute;left:6px;top:6px;right:6px;bottom:6px;border-radius:80px;
+  background:linear-gradient(140deg,#e4d3b6 0%,#cdb896 60%,#c2ad8b 100%);
+  box-shadow:-29px 55px 51px rgba(0,0,0,.22), inset 0 2px 4px rgba(255,255,255,.4), inset 0 -3px 7px rgba(0,0,0,.13);}
+.hora-logo{position:absolute;left:908.66px;top:1352.8px;width:113.77px;height:37.4px;}
+.hora-logo img{width:100%;height:100%;object-fit:contain;}
+
+.screen{position:absolute;left:58.83px;top:63.72px;width:1799.781px;height:1274.181px;
+  border-radius:31.855px;overflow:hidden;background:var(--cream);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);}
+
+/* ===== views ===== */
+.view{position:absolute;inset:0;opacity:0;pointer-events:none;transform:scale(1.015);
+  transition:opacity .38s ease, transform .38s cubic-bezier(.2,.8,.2,1);}
+.view.active{opacity:1;pointer-events:auto;transform:scale(1);}
+#v-home{background:var(--cream) url('assets/screen.png') center/100% 100% no-repeat;}
+
+/* screen headers (concept) */
+.vhead{position:absolute;left:64px;top:54px;}
+.vhead .vtitle{font-family:'Boldonse',sans-serif;font-size:72px;color:var(--ink);letter-spacing:1px;line-height:.96;}
+.vhead .vsub{margin-top:14px;font-size:24px;color:var(--muted);font-weight:500;letter-spacing:-.5px;}
+.vclock{position:absolute;right:64px;top:64px;font-family:'Boldonse',sans-serif;font-size:30px;color:var(--orange);}
+
+/* ===== hotspots (home) ===== */
+.hot{position:absolute;cursor:pointer;border-radius:8px;transition:box-shadow .18s, transform .12s;}
+.hot:active{transform:scale(.975);}
+.hot.flash{box-shadow:inset 0 0 0 3px rgba(253,119,38,.55), 0 0 26px rgba(253,119,38,.3);}
+.hot.round{border-radius:16px;}
+
+/* ===== HORA logo clock (home) ===== */
+.hclock{position:absolute;left:0;top:0;width:300px;height:280px;pointer-events:none;}
+.hclock-mask{position:absolute;inset:0;background:var(--cream);}
+.hclock-svg{position:absolute;left:45.1px;top:12.59px;width:224.357px;height:196.774px;overflow:visible;}
+.hclock-svg .ray{transition:transform .65s cubic-bezier(.4,1.4,.5,1);transform-origin:0 0;}
+.hclock-time{position:absolute;left:88.59px;top:204.41px;width:76px;text-align:center;font-family:'Boldonse',sans-serif;font-size:25.029px;color:var(--orange);line-height:1.2;}
+
+/* ===== Carousel (home) ===== */
+#carousel{position:absolute;left:849.11px;top:232.16px;width:434.587px;height:518.774px;overflow:hidden;}
+#track{display:flex;height:100%;transition:transform .5s cubic-bezier(.22,.61,.36,1);}
+.slide{position:relative;flex:0 0 434.587px;width:434.587px;height:518.774px;}
+.slide.img img{display:block;width:100%;height:100%;}
+.slide.built{border:2.275px solid var(--orange);background:var(--cream);overflow:hidden;}
+.slide .disp{position:absolute;font-family:'Boldonse',sans-serif;color:var(--ink);white-space:nowrap;}
+.slide .glabel{position:absolute;right:10px;top:3.17px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:15.93px;color:rgba(0,0,0,.6);}
+.s-ev .ev{left:10px;top:8px;font-size:54.61px;}
+.s-ev .floor{left:10px;top:250px;font-size:54.61px;}
+.s-ev .poly{position:absolute;left:221.45px;width:170.836px;height:170.836px;}
+.s-ev .poly img{width:100%;height:100%;display:block;}
+.s-ev .pu{top:134.24px;} .s-ev .pd{top:280.44px;transform:rotate(180deg);}
+.s-park .park{left:10px;top:8px;font-size:54.61px;}
+.s-park .plate{position:absolute;left:20.18px;top:221.43px;width:129.525px;height:78.201px;background:var(--teal);border-radius:6px;display:flex;align-items:center;justify-content:center;}
+.s-park .plate b{font-family:'Boldonse',sans-serif;font-size:36.41px;color:var(--ink);font-weight:400;}
+.s-park .pnum{position:absolute;left:50%;top:323.14px;transform:translateX(-50%);font-size:20.48px;color:#000;font-weight:500;}
+.s-park .car{position:absolute;left:74.84px;top:361.78px;width:300.343px;height:136.519px;}
+.s-park .car img{width:100%;height:100%;display:block;}
+#dots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:9px;z-index:5;}
+#dots b{width:9px;height:9px;border-radius:50%;background:rgba(253,119,38,.3);cursor:pointer;transition:all .25s;}
+#dots b.on{background:var(--orange);width:24px;border-radius:5px;}
+
+/* ===== MENU view ===== */
+#menuGrid{position:absolute;left:64px;top:236px;right:64px;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;}
+.tile{position:relative;height:368px;border:2px solid var(--orange);border-radius:26px;background:var(--cream);
+  cursor:pointer;overflow:hidden;text-align:left;padding:30px 32px;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .25s, background .25s;}
+.tile:hover{transform:translateY(-8px);box-shadow:0 22px 40px rgba(253,119,38,.2);}
+.tile:active{transform:translateY(-2px) scale(.99);}
+.tile .ticon{width:104px;height:104px;display:flex;align-items:center;justify-content:center;}
+.tile .ticon img{width:100%;height:100%;object-fit:contain;}
+.tile .tlabel{position:absolute;left:32px;bottom:78px;font-family:'Boldonse',sans-serif;font-size:30px;color:var(--ink);}
+.tile .tstat{position:absolute;left:32px;bottom:34px;font-size:20px;color:var(--muted);font-weight:500;}
+.tile .tchip{position:absolute;right:28px;top:28px;font-family:'Boldonse',sans-serif;font-size:15px;letter-spacing:.5px;
+  color:#fff;background:var(--orange);padding:7px 14px;border-radius:20px;transition:background .25s;}
+.tile.off .tchip{background:#cbb89a;}
+.tile.off{background:#f3ece0;}
+
+/* ===== PHONE view ===== */
+.callgrid{position:absolute;left:64px;top:236px;right:64px;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;}
+.callbtn{position:relative;height:330px;border:2px solid var(--orange);border-radius:26px;background:var(--cream);cursor:pointer;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  transition:transform .22s, box-shadow .25s, background .25s;}
+.callbtn:hover{transform:translateY(-8px);box-shadow:0 22px 40px rgba(253,119,38,.2);}
+.callbtn:active{transform:scale(.98);}
+.callbtn .cring{width:118px;height:118px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;}
+.callbtn .cring img{width:60px;height:60px;}
+.callbtn .clabel{font-family:'Boldonse',sans-serif;font-size:30px;color:var(--ink);}
+.callbtn .csub{font-size:19px;color:var(--muted);font-weight:500;margin-top:-12px;}
+.recent{position:absolute;left:64px;right:64px;top:600px;}
+.recent .rlbl{font-family:'Boldonse',sans-serif;font-size:20px;color:var(--ink);letter-spacing:1.5px;margin-bottom:18px;}
+.recent .row{display:flex;align-items:center;gap:20px;padding:22px 26px;border-bottom:1.5px solid rgba(253,119,38,.22);}
+.recent .row .dot{width:14px;height:14px;border-radius:50%;background:var(--orange);}
+.recent .row .rn{font-size:24px;color:var(--ink);font-weight:600;}
+.recent .row .rt{margin-left:auto;font-size:20px;color:var(--muted);}
+
+/* call panel overlay */
+#callPanel{position:absolute;inset:0;background:linear-gradient(160deg,#fff3df,#ffe6c6);opacity:0;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;transition:opacity .3s;z-index:6;}
+#callPanel.on{opacity:1;pointer-events:auto;}
+#callPanel .cp-name{font-family:'Boldonse',sans-serif;font-size:56px;color:var(--ink);}
+#callPanel .cp-state{font-size:26px;color:var(--orange);font-weight:600;}
+#callPanel .cp-time{font-family:'Boldonse',sans-serif;font-size:40px;color:var(--ink);}
+#cpWave{display:flex;align-items:flex-end;gap:6px;height:120px;}
+#cpWave i{width:8px;background:var(--orange);border-radius:4px;transform-origin:bottom;animation:wv .8s ease-in-out infinite alternate;}
+@keyframes wv{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+#callPanel .cp-end{margin-top:14px;width:96px;height:96px;border-radius:50%;background:#ff3b30;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(255,59,48,.4);transition:transform .15s;}
+#callPanel .cp-end:active{transform:scale(.9);}
+#callPanel .cp-end svg{width:44px;height:44px;}
+
+/* ===== SECURITY view ===== */
+#v-security .hero{position:absolute;left:64px;top:236px;right:64px;height:200px;border-radius:26px;
+  background:linear-gradient(120deg,#fd7726,#ff9a52);color:#fff;cursor:pointer;overflow:hidden;
+  display:flex;align-items:center;padding:0 48px;transition:filter .25s;}
+#v-security .hero.on{background:linear-gradient(120deg,#13c2b0,#00e5cc);}
+#v-security .hero .htxt .ht{font-family:'Boldonse',sans-serif;font-size:46px;}
+#v-security .hero .htxt .hs{font-size:22px;opacity:.92;margin-top:8px;font-weight:500;}
+.bigsw{margin-left:auto;width:150px;height:74px;border-radius:40px;background:rgba(255,255,255,.3);position:relative;transition:background .25s;}
+.bigsw::after{content:"";position:absolute;top:7px;left:7px;width:60px;height:60px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.2,1,.3,1);}
+.hero.on .bigsw::after{transform:translateX(76px);}
+.seclist{position:absolute;left:64px;right:64px;top:480px;}
+.secrow{display:flex;align-items:center;gap:24px;padding:26px 30px;border:2px solid rgba(253,119,38,.25);border-radius:20px;margin-bottom:20px;background:var(--cream);transition:border-color .25s;}
+.secrow.on{border-color:var(--orange);}
+.secrow .si{width:46px;height:46px;display:flex;align-items:center;justify-content:center;}
+.secrow .si img{width:100%;height:100%;}
+.secrow .sname{font-size:26px;color:var(--ink);font-weight:600;}
+.secrow .sstat{margin-left:auto;font-size:20px;color:var(--muted);font-weight:500;}
+.sw{width:96px;height:50px;border-radius:30px;background:#d9cbb4;position:relative;cursor:pointer;transition:background .28s;flex:0 0 auto;}
+.sw::after{content:"";position:absolute;top:5px;left:5px;width:40px;height:40px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.2,1,.3,1);box-shadow:0 2px 6px rgba(0,0,0,.18);}
+.sw.on{background:var(--orange);}
+.sw.on::after{transform:translateX(46px);}
+
+/* ===== nav bar (always on top, over baked dock on home) ===== */
+.nav{position:absolute;left:609.79px;top:1119.46px;width:580.208px;height:100.114px;
+  background:rgba(251,243,227,0.96);border:2.275px solid var(--orange);border-radius:13px;
+  display:flex;align-items:center;justify-content:space-around;padding:0 28px;z-index:30;
+  box-shadow:0 8px 24px rgba(47,37,24,.12);}
+.nav .nbtn{position:relative;width:74px;height:74px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .14s;}
+.nav .nbtn img{width:52px;height:52px;transition:opacity .2s, filter .2s;}
+.nav .nbtn:active{transform:scale(.86);}
+.nav .nbtn:not(.on) img{opacity:.5;filter:grayscale(.3);}
+.nav .nbtn.on::after{content:"";position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:var(--orange);}
+
+/* ===== dim overlay (lighting) ===== */
+#dim{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%, rgba(40,26,8,.0), rgba(20,12,2,.86));
+  opacity:0;pointer-events:none;transition:opacity .5s;z-index:18;}
+
+/* ===== ceiling lamp off overlay (over screen.png) ===== */
+#lampOff{position:absolute;left:191px;top:614px;width:240px;height:118px;pointer-events:none;
+  opacity:0;transition:opacity .35s;z-index:6;
+  background:#f2e7d2;
+  clip-path:polygon(50% 6%, 96% 50%, 50% 94%, 4% 50%);}
+#lampOff::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:84%;height:78%;background:#dccfb4;
+  clip-path:polygon(50% 6%, 96% 50%, 50% 94%, 4% 50%);}
+.lamp-off #lampOff{opacity:1;}
+
+/* ===== HOME CONTROL — TRANSPARENT cards over original Figma screen.png ===== */
+/* Cards have NO background — the Figma visual underneath shows through unchanged.
+   Only overlays: text cover for upper-left, dynamic value text, optional fill mask. */
+#ctrlPanel{position:absolute;left:0;top:0;width:0;height:0;z-index:7;pointer-events:none;}
+#ctrlPanel .ctrl{pointer-events:auto;position:absolute;top:861.42px;width:203.47px;height:181.36px;
+  background:transparent;border:none;cursor:pointer;padding:0;font-family:inherit;color:inherit;
+  transition:transform .14s;touch-action:none;user-select:none;outline:none;border-radius:6px;overflow:hidden;}
+#cLight{left:849.06px;} #cTemp{left:1077.94px;} #cHum{left:1309.15px;} #cVent{left:1541.44px;}
+#ctrlPanel .ctrl:active{transform:scale(.975);}
+#ctrlPanel .ctrl.dragging::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--orange);border-radius:6px;pointer-events:none;z-index:9;}
+
+/* cover the baked value text so we can overlay dynamic text */
+#ctrlPanel .vCover{position:absolute;left:0;top:0;width:140px;height:72px;background:var(--cream);z-index:2;}
+#ctrlPanel .cVal{position:absolute;left:14px;top:13px;font-family:'Boldonse',sans-serif;font-size:40px;color:var(--ink);line-height:1;z-index:3;display:flex;align-items:baseline;letter-spacing:-1.5px;}
+#ctrlPanel .cVal i{font-size:28px;font-style:normal;margin-left:1px;}
+
+/* Light: dim overlay when off */
+.c-light .lightDim{position:absolute;inset:0;background:rgba(60,40,18,.42);opacity:0;transition:opacity .35s;z-index:1;mix-blend-mode:multiply;}
+.c-light.off .lightDim{opacity:1;}
+.c-light.off .cVal{color:rgba(47,37,24,.55);}
+
+/* Temp: warm tint grows DOWN from top of stripes when hot; cool tint grows UP when cold */
+.c-temp .tempFill{position:absolute;left:0;right:0;bottom:6px;top:64px;overflow:hidden;z-index:1;pointer-events:none;}
+.c-temp .tempFill .warm{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(180deg, rgba(253,119,38,.75) 0%, rgba(253,119,38,.55) 50%, rgba(253,119,38,0) 100%);transition:height .25s ease-out;mix-blend-mode:multiply;}
+.c-temp .tempFill .cool{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg, rgba(0,150,180,.65) 0%, rgba(0,150,180,.4) 50%, rgba(0,150,180,0) 100%);transition:height .25s ease-out;mix-blend-mode:multiply;}
+
+/* Hum: cream wash reveals rays from center outward as hum rises.
+   At hum=0 → wash covers all rays. At hum=1 → wash beyond card → all rays visible. */
+.c-hum .humDrain{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(circle at 50% 100%, transparent 0%, transparent calc(var(--humD,75%) - 5%), #fff9ed var(--humD,75%), #fff9ed 100%);
+  transition:background .25s;}
+.c-hum .humFill{display:none;}
+
+/* Vent: cover baked spiral + overlay rotating spiral SVG */
+.c-vent .ventMask{position:absolute;left:4px;right:4px;bottom:4px;top:54px;background:var(--cream);z-index:1;}
+.c-vent .ventArt{position:absolute;left:50%;top:62%;width:130px;height:130px;transform:translate(-50%,-50%);z-index:2;}
+.c-vent .ventArt svg{width:100%;height:100%;display:block;overflow:visible;}
+.c-vent .ventArt .vGroup{animation:vSpin 3.6s linear infinite;transform-origin:50% 50%;transform-box:fill-box;}
+.c-vent.m-strong .ventArt .vGroup{animation-duration:1.2s;}
+.c-vent.m-weak .ventArt .vGroup{animation-duration:6s;}
+.c-vent.m-off .ventArt .vGroup{animation-play-state:paused;opacity:.5;}
+@keyframes vSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+.flash-pulse{animation:flashPulse .9s ease-out;}
+@keyframes flashPulse{0%{box-shadow:0 0 0 0 rgba(253,119,38,.6);}60%{box-shadow:0 0 0 14px rgba(253,119,38,0);}100%{box-shadow:0 0 0 0 rgba(253,119,38,0);}}
+
+/* ===== Weather widget (interactive overlay on screen.png) ===== */
+#weather{position:absolute;left:1455px;top:38px;width:220px;height:108px;z-index:7;
+  background:var(--cream);cursor:pointer;border:none;padding:0;font-family:inherit;color:inherit;
+  transition:transform .15s;outline:none;user-select:none;border-radius:8px;}
+#weather:hover{transform:translateY(-2px);}
+#weather:active{transform:scale(.96);}
+#weather .wArt{position:absolute;left:8px;top:0;width:118px;height:108px;}
+#weather .wArt svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+#weather .sun{transform-origin:60px 54px;animation:sunSpin 40s linear infinite;}
+#weather.w-cloudy .sun,#weather.w-rainy .sun,#weather.w-snowy .sun,#weather.w-stormy .sun{opacity:0;}
+#weather .cloud{transform-origin:50% 50%;animation:cloudFloat 4s ease-in-out infinite;}
+#weather.w-sunny .cloud{transform:translateX(-2px) scale(.78);}
+#weather.w-rainy .cloud,#weather.w-snowy .cloud,#weather.w-stormy .cloud{transform:scale(1.1);}
+#weather .drops{position:absolute;left:30px;top:62px;width:60px;height:46px;opacity:0;transition:opacity .3s;}
+#weather.w-rainy .drops,#weather.w-stormy .drops{opacity:1;}
+#weather .drops i{position:absolute;width:3px;height:11px;border-radius:2px;background:#3aa7d8;
+  animation:rainFall 1s linear infinite;}
+#weather .flake{position:absolute;left:30px;top:62px;width:60px;height:46px;opacity:0;transition:opacity .3s;}
+#weather.w-snowy .flake{opacity:1;}
+#weather .flake i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 1px rgba(120,140,160,.5);animation:snowFall 2.4s linear infinite;}
+#weather .bolt{position:absolute;left:48px;top:64px;width:24px;height:34px;opacity:0;transition:opacity .25s;
+  filter:drop-shadow(0 0 6px rgba(253,200,40,.7));}
+#weather.w-stormy .bolt{opacity:1;animation:boltFlash 1.8s ease-in-out infinite;}
+#weather .wTxt{position:absolute;left:128px;top:18px;font-family:'Boldonse',sans-serif;font-size:38px;color:var(--ink);line-height:1;letter-spacing:-1px;}
+#weather .wTxt i{font-size:26px;font-style:normal;margin-left:1px;}
+#weather .wLbl{position:absolute;left:128px;top:64px;font-size:14px;color:rgba(47,37,24,.6);font-weight:500;letter-spacing:-.3px;}
+@keyframes sunSpin{to{transform:rotate(360deg);}}
+@keyframes cloudFloat{0%,100%{transform:translateX(0) scale(1);}50%{transform:translateX(4px) scale(1);}}
+@keyframes rainFall{0%{transform:translateY(-8px);opacity:0;}20%{opacity:.9;}90%{opacity:.9;}100%{transform:translateY(36px);opacity:0;}}
+@keyframes snowFall{0%{transform:translate(0,-4px) rotate(0);opacity:0;}15%{opacity:.95;}85%{opacity:.95;}100%{transform:translate(8px,40px) rotate(220deg);opacity:0;}}
+@keyframes boltFlash{0%,18%,22%,100%{opacity:1;}19%,21%{opacity:.2;}}
+
+/* ===== Weather popup ===== */
+#wPop{position:absolute;left:50%;top:50%;width:1320px;height:990px;transform:translate(-50%,-46%) scale(.92);
+  background:var(--cream);border:3px solid var(--orange);border-radius:32px;
+  opacity:0;pointer-events:none;transition:all .42s cubic-bezier(.2,.9,.25,1);
+  z-index:50;box-shadow:0 36px 80px rgba(47,37,24,.28);overflow:hidden;}
+#wPop.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1);}
+#wPop .wpHead{padding:36px 50px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid rgba(253,119,38,.18);}
+#wPop .wpHead .wpTitle{font-family:'Boldonse',sans-serif;font-size:54px;color:var(--ink);letter-spacing:.5px;}
+#wPop .wpHead .wpSub{font-size:20px;color:var(--muted);margin-top:6px;font-weight:500;}
+#wPop .wpClose{width:62px;height:62px;border-radius:50%;background:var(--cream2);border:2px solid var(--orange);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s, background .2s;}
+#wPop .wpClose:hover{background:var(--orange);}
+#wPop .wpClose:hover svg{stroke:#fff;}
+#wPop .wpClose svg{width:24px;height:24px;stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round;transition:stroke .2s;}
+#wPop .wpClose:active{transform:scale(.92);}
+
+#wPop .wpBody{padding:28px 50px 36px;display:grid;grid-template-columns:520px 1fr;gap:36px;height:calc(100% - 142px);}
+
+/* Left column: hero today */
+#wPop .wpHero{background:linear-gradient(155deg,#ffe2b5 0%,#ffd49a 60%,#ffc578 100%);
+  border-radius:24px;padding:34px 36px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;}
+#wPop .wpHero::before{content:"";position:absolute;right:-40px;top:-40px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.4),rgba(255,255,255,0) 70%);}
+#wPop .wpHero .hDate{font-family:'Boldonse',sans-serif;font-size:24px;color:var(--ink);letter-spacing:1px;}
+#wPop .wpHero .hLoc{font-size:20px;color:rgba(47,37,24,.7);margin-top:4px;font-weight:500;}
+#wPop .wpHero .hMain{display:flex;align-items:center;gap:18px;margin-top:24px;}
+#wPop .wpHero .hIcon{width:170px;height:140px;position:relative;flex:0 0 auto;}
+#wPop .wpHero .hTemp{font-family:'Boldonse',sans-serif;font-size:130px;color:var(--ink);line-height:1;letter-spacing:-4px;}
+#wPop .wpHero .hTemp i{font-size:64px;font-style:normal;}
+#wPop .wpHero .hCond{font-family:'Boldonse',sans-serif;font-size:32px;color:var(--ink);margin-top:6px;}
+#wPop .wpHero .hRange{font-size:22px;color:rgba(47,37,24,.7);margin-top:8px;font-weight:600;}
+#wPop .wpHero .hRange b{color:#e04e2a;font-weight:700;}
+#wPop .wpHero .hRange em{color:#3a8db8;font-style:normal;font-weight:700;}
+#wPop .wpHero .hQuick{display:flex;gap:24px;margin-top:auto;padding-top:18px;border-top:2px dashed rgba(47,37,24,.18);}
+#wPop .wpHero .hQuick .qi{flex:1;text-align:center;}
+#wPop .wpHero .hQuick .qiLbl{font-size:15px;color:rgba(47,37,24,.65);font-weight:600;letter-spacing:-.3px;}
+#wPop .wpHero .hQuick .qiVal{font-family:'Boldonse',sans-serif;font-size:26px;color:var(--ink);margin-top:6px;}
+
+/* Right column */
+#wPop .wpRight{display:flex;flex-direction:column;gap:22px;min-height:0;}
+#wPop .wpAir{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+#wPop .airCard{background:var(--cream2);border:2px solid rgba(253,119,38,.25);border-radius:18px;padding:18px 16px;text-align:center;position:relative;overflow:hidden;}
+#wPop .airCard::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--ac,#888);}
+#wPop .airCard .acLbl{font-size:15px;color:rgba(47,37,24,.65);font-weight:600;letter-spacing:-.3px;}
+#wPop .airCard .acVal{font-family:'Boldonse',sans-serif;font-size:38px;color:var(--ink);margin-top:8px;line-height:1;}
+#wPop .airCard .acUnit{font-size:14px;color:rgba(47,37,24,.5);margin-left:2px;font-weight:500;}
+#wPop .airCard .acGrade{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:14px;background:var(--ac,#888);color:#fff;font-family:'Boldonse',sans-serif;font-size:14px;letter-spacing:.5px;}
+
+/* Weekly forecast */
+#wPop .wpWeek{flex:1;background:var(--cream2);border-radius:20px;padding:8px 18px;overflow:hidden;display:flex;flex-direction:column;}
+#wPop .wpWeek .wkH{font-family:'Boldonse',sans-serif;font-size:20px;color:var(--ink);letter-spacing:1px;padding:14px 4px 12px;border-bottom:1.5px solid rgba(253,119,38,.18);}
+#wPop .wkList{flex:1;display:flex;flex-direction:column;}
+#wPop .wkRow{flex:1;display:grid;grid-template-columns:74px 64px 1fr 90px 200px;gap:14px;align-items:center;padding:0 4px;border-bottom:1px solid rgba(253,119,38,.1);}
+#wPop .wkRow:last-child{border-bottom:none;}
+#wPop .wkRow.today{background:rgba(253,119,38,.08);border-radius:10px;}
+#wPop .wkRow .wkDay{font-family:'Boldonse',sans-serif;font-size:22px;color:var(--ink);}
+#wPop .wkRow .wkDate{font-size:15px;color:var(--muted);font-weight:500;}
+#wPop .wkRow .wkIcon{width:50px;height:42px;position:relative;}
+#wPop .wkRow .wkRain{font-size:16px;color:#3a8db8;font-weight:600;display:flex;align-items:center;gap:4px;}
+#wPop .wkRow .wkRain.dry{color:rgba(47,37,24,.3);}
+#wPop .wkRow .wkRain::before{content:"";display:inline-block;width:8px;height:11px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:#3a8db8;}
+#wPop .wkRow .wkRain.dry::before{background:rgba(47,37,24,.25);}
+#wPop .wkRow .wkRange{display:flex;align-items:center;gap:10px;}
+#wPop .wkRow .wkBar{flex:1;height:8px;border-radius:4px;background:#efe5d2;position:relative;overflow:hidden;}
+#wPop .wkRow .wkBar i{position:absolute;height:100%;border-radius:4px;background:linear-gradient(90deg,#3a8db8,#ffd49a 50%,#e04e2a);}
+#wPop .wkRow .wkLo{font-family:'Boldonse',sans-serif;font-size:18px;color:#3a8db8;min-width:30px;text-align:right;}
+#wPop .wkRow .wkHi{font-family:'Boldonse',sans-serif;font-size:18px;color:#e04e2a;min-width:30px;}
+
+/* Mini weather icon helpers (re-used in popup) */
+.miniWeather{position:relative;width:100%;height:100%;}
+.miniWeather svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.miniWeather .mSun{transform-origin:60% 50%;animation:sunSpin 40s linear infinite;}
+.miniWeather.t-cloudy .mSun,.miniWeather.t-rainy .mSun,.miniWeather.t-snowy .mSun,.miniWeather.t-stormy .mSun{display:none;}
+
+/* ===== bottom sheet ===== */
+#scrim{position:absolute;inset:0;background:rgba(20,14,6,.32);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40;}
+#scrim.on{opacity:1;pointer-events:auto;}
+#sheet{position:absolute;left:0;right:0;bottom:0;background:var(--cream);border-radius:34px 34px 0 0;
+  transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.25,1);z-index:41;
+  padding:22px 60px 60px;box-shadow:0 -16px 50px rgba(47,37,24,.22);border-top:3px solid var(--orange);}
+#sheet.on{transform:translateY(0);}
+#sheet .handle{width:90px;height:8px;border-radius:4px;background:rgba(47,37,24,.18);margin:0 auto 26px;}
+#sheet .sh-title{font-family:'Boldonse',sans-serif;font-size:42px;color:var(--ink);margin-bottom:6px;}
+#sheet .sh-sub{font-size:22px;color:var(--muted);font-weight:500;margin-bottom:36px;}
+.toggleBig{display:inline-flex;align-items:center;gap:24px;}
+.toggleBig .tg{width:150px;height:74px;border-radius:40px;background:#d9cbb4;position:relative;cursor:pointer;transition:background .28s;}
+.toggleBig .tg::after{content:"";position:absolute;top:7px;left:7px;width:60px;height:60px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.2,1,.3,1);box-shadow:0 2px 8px rgba(0,0,0,.2);}
+.toggleBig .tg.on{background:var(--orange);}
+.toggleBig .tg.on::after{transform:translateX(76px);}
+.toggleBig .tgtxt{font-family:'Boldonse',sans-serif;font-size:34px;color:var(--ink);}
+.sliderRow{margin-top:40px;}
+.sliderRow label{display:block;font-size:22px;color:var(--ink);font-weight:600;margin-bottom:18px;}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:18px;border-radius:10px;background:linear-gradient(90deg,var(--orange),#ffd98e);outline:none;}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;border-radius:50%;background:#fff;border:4px solid var(--orange);cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);}
+.chips{display:flex;gap:18px;margin-top:40px;}
+.chip{padding:18px 34px;border-radius:20px;border:2px solid var(--orange);background:transparent;color:var(--ink);
+  font-family:'Boldonse',sans-serif;font-size:22px;cursor:pointer;transition:all .2s;}
+.chip.on{background:var(--orange);color:#fff;}
+.stepper{display:flex;align-items:center;gap:50px;margin-top:10px;}
+.stepper button{width:96px;height:96px;border-radius:50%;border:3px solid var(--orange);background:var(--cream);
+  font-family:'Boldonse',sans-serif;font-size:48px;color:var(--orange);cursor:pointer;transition:transform .12s, background .2s;}
+.stepper button:active{transform:scale(.9);background:var(--orange);color:#fff;}
+.stepper .bignum{font-family:'Boldonse',sans-serif;font-size:120px;color:var(--ink);min-width:230px;text-align:center;}
+.stepper .bignum span{font-size:60px;}
+.gauge{margin-top:14px;width:300px;height:300px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:conic-gradient(var(--teal) 0% var(--g,67%), #efe3cc var(--g,67%) 100%);}
+.gauge .ginner{width:228px;height:228px;border-radius:50%;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.gauge .gv{font-family:'Boldonse',sans-serif;font-size:72px;color:var(--ink);}
+.gauge .gl{font-size:22px;color:var(--muted);font-weight:600;}
+.fanbox{margin-top:14px;display:flex;align-items:center;gap:60px;}
+.fanbox .fanwrap{width:200px;height:200px;}
+.fanbox .fanwrap .spin{width:100%;height:100%;animation:fsp 2.2s linear infinite;transform-origin:50% 50%;}
+.fanbox.m-off .spin{animation-play-state:paused;}
+.fanbox.m-strong .spin{animation-duration:.7s;}
+.fanbox.m-weak .spin{animation-duration:2.6s;}
+@keyframes fsp{to{transform:rotate(360deg);}}
+.fanbox .fanwrap img{width:100%;height:100%;}
+
+/* ===== notification drawer ===== */
+#noti{position:absolute;left:50%;top:0;transform:translate(-50%,-110%);width:1040px;background:var(--cream);
+  border-radius:0 0 34px 34px;border:3px solid var(--orange);border-top:none;padding:34px 44px 44px;z-index:42;
+  transition:transform .42s cubic-bezier(.2,.9,.25,1);box-shadow:0 20px 50px rgba(47,37,24,.22);}
+#noti.on{transform:translate(-50%,0);}
+#noti .nt{font-family:'Boldonse',sans-serif;font-size:30px;color:var(--ink);letter-spacing:1px;margin-bottom:24px;}
+.ncard{display:flex;gap:22px;align-items:flex-start;padding:24px 26px;border-radius:20px;background:var(--cream2);border:1.5px solid rgba(253,119,38,.3);margin-bottom:18px;}
+.ncard .nico{width:54px;height:54px;border-radius:14px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.ncard .nico.teal{background:var(--teal);}
+.ncard .nico img{width:34px;height:34px;}
+.ncard .nbody .nh{font-size:24px;font-weight:700;color:var(--ink);}
+.ncard .nbody .np{font-size:20px;color:var(--muted);margin-top:6px;line-height:1.4;}
+.ncard .ntime{margin-left:auto;font-size:18px;color:var(--muted);flex:0 0 auto;}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:46px;transform:translateX(-50%) translateY(20px);background:rgba(20,17,15,.93);color:#fff;
+  padding:16px 30px;border-radius:30px;font-size:20px;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;z-index:200;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div id="stage"><div class="frame">
+  <div class="bezel"></div>
+  <div class="hora-logo"><img src="assets/object.png" alt="HORA" /></div>
+
+  <div class="screen">
+
+    <!-- ===== HOME ===== -->
+    <div class="view active" id="v-home">
+      <div class="hclock">
+        <div class="hclock-mask"></div>
+        <svg class="hclock-svg" viewBox="0 0 191.43 152.422" xmlns="http://www.w3.org/2000/svg">
+          <g class="ray" id="r1"><path d="M105.341 35.0117L83.8945 67.9473C81.1476 64.219 77.5604 61.1478 73.4092 59.0186L89.9854 26.1465L105.341 35.0117Z" fill="#FD7726"/></g>
+          <g class="ray" id="r2"><path d="M122.559 55.998L88.7275 78.0225C88.0517 75.4677 87.0492 73.046 85.7637 70.8066L120.885 53.0996L122.559 55.998Z" fill="#FD7726"/></g>
+          <g class="ray" id="r3"><path d="M191.43 85.4902V88.8379L88.9316 92.5801C89.449 90.3738 89.7246 88.074 89.7246 85.71C89.7246 84.2987 89.6242 82.9101 89.4355 81.5508L191.43 85.4902Z" fill="#FD7726"/></g>
+          <g class="ray" id="r4"><path d="M126.055 112.319L117.189 127.674L82.6572 105.04C85.483 101.694 87.5893 97.7222 88.7373 93.3604L126.055 112.319Z" fill="#FD7726"/></g>
+          <g class="ray" id="r5"><path d="M99.2852 142.856L96.3867 144.53L75.1816 111.411C77.1816 110.207 79.029 108.777 80.6895 107.155L99.2852 142.856Z" fill="#FD7726"/></g>
+          <g class="ray" id="r6"><path d="M73.8799 152.422H56.1494L58.2314 115.649C58.7332 115.674 59.2382 115.687 59.7461 115.688C64.025 115.688 68.0938 114.788 71.7764 113.173L73.8799 152.422Z" fill="#FD7726"/></g>
+          <g class="ray" id="r7"><path d="M46.4111 112.563C48.5635 113.634 50.8626 114.453 53.2705 114.983L34.0488 144.508L31.1504 142.834L46.4111 112.563Z" fill="#FD7726"/></g>
+          <g class="ray" id="r8"><path d="M32.2939 97.7666C34.2505 102.215 37.2561 106.096 40.998 109.1L13.0625 127.289L4.19727 111.935L32.2939 97.7666Z" fill="#FD7726"/></g>
+          <g class="ray" id="r9"><path d="M30.4629 79.2734C30.0093 81.3468 29.7686 83.5005 29.7686 85.71C29.7686 88.8389 30.2483 91.8558 31.1377 94.6914L0 95.8291L0 78.0986L30.4629 79.2734Z" fill="#FD7726"/></g>
+          <g class="ray" id="r10"><path d="M36.4775 66.8096C35.0793 68.5289 33.8679 70.4058 32.874 72.4102L7.89258 56.0371L9.56641 53.1377L36.4775 66.8096Z" fill="#FD7726"/></g>
+          <g class="ray" id="r11"><path d="M54.1758 56.249C50.0431 57.0257 46.21 58.6504 42.8633 60.9355L9.52539 8.86523L24.8799 0L54.1758 56.249Z" fill="#FD7726"/></g>
+          <g class="ray" id="r12"><path d="M68.7715 57.1143C66.494 56.3962 64.0992 55.944 61.623 55.791L63.541 21.9502H66.8887L68.7715 57.1143Z" fill="#FD7726"/></g>
+          <circle cx="59.7473" cy="85.7156" r="7.82387" fill="#FD7726"/>
+          <g id="secHand" transform="rotate(0 59.7473 85.7156)">
+            <line x1="59.7473" y1="85.7156" x2="128" y2="85.7156" stroke="#00e5cc" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <div class="hclock-time" id="hClockTime">10:13</div>
+      </div>
+      <div id="carousel">
+        <div id="track">
+          <div class="slide img"><img src="assets/slide_parcel.png" alt="Parcel" /></div>
+          <div class="slide built s-ev">
+            <div class="disp ev bold">E/V</div><div class="glabel">엘리베이터</div>
+            <div class="poly pu"><img src="assets/ev_up.svg" alt=""></div>
+            <div class="disp floor bold">14F</div>
+            <div class="poly pd"><img src="assets/ev_down.svg" alt=""></div>
+          </div>
+          <div class="slide built s-park">
+            <div class="disp park bold">Parking</div><div class="glabel">주차</div>
+            <div class="plate"><b>B1-3</b></div>
+            <div class="pnum">12가 3456</div>
+            <div class="car"><img src="assets/car.svg" alt=""></div>
+          </div>
+        </div>
+        <div id="dots"></div>
+      </div>
+      <!-- weather widget (interactive) -->
+      <button type="button" id="weather" class="w-sunny">
+        <span class="wArt">
+          <svg viewBox="0 0 118 108">
+            <g class="sun">
+              <g fill="#FD7726">
+                <polygon points="56,12 64,32 48,32"/>
+                <polygon points="92,22 84,40 72,28"/>
+                <polygon points="108,52 88,58 88,46"/>
+                <polygon points="98,86 80,76 88,66"/>
+                <polygon points="62,98 54,80 70,80"/>
+                <polygon points="24,18 40,30 30,38"/>
+              </g>
+              <circle cx="60" cy="54" r="22" fill="#FFB347"/>
+            </g>
+            <g class="cloud">
+              <path d="M 8 76 Q 8 58 26 58 Q 30 44 48 46 Q 60 44 64 56 Q 76 56 76 70 Q 76 86 56 86 L 22 86 Q 8 86 8 76 Z" fill="#f0e7d2" stroke="#c9bea7" stroke-width="1.6"/>
+            </g>
+          </svg>
+          <span class="drops"><i style="left:8px;animation-delay:0s"></i><i style="left:24px;animation-delay:.35s"></i><i style="left:40px;animation-delay:.65s"></i><i style="left:16px;top:14px;animation-delay:.15s"></i><i style="left:32px;top:18px;animation-delay:.5s"></i></span>
+          <span class="flake"><i style="left:10px;animation-delay:0s"></i><i style="left:26px;animation-delay:.6s"></i><i style="left:42px;animation-delay:1.1s"></i><i style="left:18px;animation-delay:1.5s"></i><i style="left:34px;animation-delay:.3s"></i></span>
+          <svg class="bolt" viewBox="0 0 24 34"><path d="M14 0 L4 18 L11 18 L8 34 L20 14 L13 14 L16 0 Z" fill="#ffd028" stroke="#fd7726" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="wTxt"><span id="wTemp">27</span><i>°</i></span>
+        <span class="wLbl" id="wLbl">맑음</span>
+      </button>
+      <!-- home hotspots -->
+      <div class="hot round" style="left:1668.31px;top:55.14px;width:76.2px;height:76.2px;" data-act="noti"></div>
+      <div class="hot" style="left:395.73px;top:280.54px;width:434px;height:216px;" data-act="view:phone"></div>
+      <div class="hot" style="left:1309.5px;top:308.99px;width:434.587px;height:518.774px;" data-act="cal"></div>
+      <!-- ceiling-lamp off overlay (covers the ceiling fixture in screen.png) -->
+      <div id="lampOff"></div>
+<!-- Interactive HOME CONTROL — original Figma PNG as base, minimal overlays -->
+      <div id="ctrlPanel">
+        <button type="button" class="ctrl c-light on" id="cLight">
+          <span class="lightDim"></span>
+          <span class="vCover"></span>
+          <span class="cVal bold" id="vLight">ON</span>
+        </button>
+        <button type="button" class="ctrl c-temp" id="cTemp">
+          <span class="tempFill"><span class="warm" id="tempWarm"></span><span class="cool" id="tempCool"></span></span>
+          <span class="vCover"></span>
+          <span class="cVal bold"><span id="vTemp">24</span><i>°</i></span>
+        </button>
+        <button type="button" class="ctrl c-hum" id="cHum">
+          <span class="humDrain" id="humDrain"></span>
+          <span class="humFill" id="humFill"></span>
+          <span class="vCover"></span>
+          <span class="cVal bold"><span id="vHum">67</span><i>%</i></span>
+        </button>
+        <button type="button" class="ctrl c-vent m-auto" id="cVent">
+          <span class="ventMask"></span>
+          <span class="ventArt"><svg viewBox="0 0 163.808 194.85">
+            <g class="vGroup">
+              <path d="M53.4961 87.2573C49.2285 88.1681 45.3919 90.4893 42.6046 93.8468C39.8172 97.2042 38.2415 101.402 38.1314 105.765C38.0212 110.127 39.3831 114.399 41.9974 117.893" stroke="#00E5CC" stroke-width="6.63495" fill="none"/>
+              <path d="M39.8593 80.4415C33.579 84.7466 29.0834 91.1935 27.2147 98.5749C25.3459 105.956 26.2321 113.766 29.7072 120.541C33.1824 127.316 39.0082 132.591 46.0934 135.38" stroke="#00E5CC" stroke-width="6.63495" fill="none"/>
+              <path d="M16.9516 90.3156C13.6289 98.7796 13.035 108.07 15.253 116.889C17.4709 125.707 22.3897 133.611 29.3213 139.496C36.253 145.381 44.8507 148.952 53.9119 149.709C62.9731 150.467 72.0445 148.373 79.8571 143.721" stroke="#00E5CC" stroke-width="6.63495" fill="none"/>
+              <path d="M3.24748 117.587C5.48927 128.326 10.8654 138.16 18.696 145.844C26.5266 153.528 36.4599 158.718 47.2399 160.757C58.0199 162.795 69.1624 161.592 79.2583 157.298C89.3542 153.004 97.9501 145.813 103.959 136.633" stroke="#00E5CC" stroke-width="6.63495" fill="none"/>
+              <path d="M124.895 106.249C124.895 119.568 120.946 132.588 113.546 143.662C106.146 154.737 95.6289 163.368 83.3236 168.465C71.0183 173.562 57.4779 174.896 44.4146 172.297C31.3514 169.699 19.352 163.285 9.93395 153.867" stroke="#00E5CC" stroke-width="6.63495" fill="none"/>
+              <path d="M122.999 61.6402C132.181 75.1128 136.982 91.091 136.747 107.394C136.511 123.696 131.249 139.529 121.681 152.73C112.112 165.931 98.7031 175.858 83.2832 181.155C67.8634 186.452 51.1846 186.861 35.5235 182.327" stroke="#00E5CC" stroke-width="6.63495" fill="none"/>
+              <path d="M105.923 29.6232C120.32 38.7115 131.866 51.6726 139.237 67.0209C146.608 82.3691 149.506 99.4836 147.598 116.403C145.69 133.322 139.053 149.361 128.449 162.682C117.845 176.004 103.703 186.068 87.6423 191.721" stroke="#00E5CC" stroke-width="6.63495" fill="none"/>
+              <path d="M57.564 3.31748C76.8784 3.31748 95.8031 8.75205 112.175 18.9999C128.546 29.2478 141.704 43.8954 150.144 61.2683C158.583 78.6412 161.965 98.0383 159.901 117.242C157.837 136.446 150.411 154.682 138.472 169.864" stroke="#00E5CC" stroke-width="6.63495" fill="none"/>
+              <path d="M64.8141 101.17C64.0725 100.111 63.1086 99.2269 61.9897 98.5794C60.8707 97.9318 59.6238 97.5366 58.3361 97.4214C57.0485 97.3061 55.7512 97.4736 54.5351 97.9122C53.3189 98.3507 52.2133 99.0496 51.2955 99.9601C50.3777 100.871 49.6699 101.971 49.2217 103.183C48.7735 104.396 48.5956 105.692 48.7006 106.98" stroke="#00E5CC" stroke-width="6.63495" fill="none"/>
+            </g>
+          </svg></span>
+          <span class="vCover"></span>
+          <span class="cVal bold" id="vVent">AUTO</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== MENU ===== -->
+    <div class="view" id="v-menu">
+      <div class="vhead"><div class="vtitle">MENU</div><div class="vsub">스마트홈 전체 제어</div></div>
+      <div class="vclock" data-clock>10:13</div>
+      <div id="menuGrid"></div>
+    </div>
+
+    <!-- ===== PHONE ===== -->
+    <div class="view" id="v-phone">
+      <div class="vhead"><div class="vtitle">TELPHONE</div><div class="vsub">단지 통화 · 인터폰</div></div>
+      <div class="vclock" data-clock>10:13</div>
+      <div class="callgrid">
+        <button class="callbtn" data-call="경비실"><div class="cring"><img src="assets/tel_phone.svg" alt=""></div><div class="clabel">경비실</div><div class="csub">관리사무소</div></button>
+        <button class="callbtn" data-call="공동현관"><div class="cring"><img src="assets/dock_phone.svg" alt=""></div><div class="clabel">공동현관</div><div class="csub">1층 로비</div></button>
+        <button class="callbtn" data-call="세대현관"><div class="cring"><img src="assets/dock_home.svg" alt=""></div><div class="clabel">세대현관</div><div class="csub">우리집 문앞</div></button>
+      </div>
+      <div class="recent">
+        <div class="rlbl">최근 통화</div>
+        <div class="row"><span class="dot"></span><span class="rn">경비실</span><span class="rt">오늘 09:41</span></div>
+        <div class="row"><span class="dot"></span><span class="rn">공동현관</span><span class="rt">어제 18:22</span></div>
+        <div class="row"><span class="dot"></span><span class="rn">경비실</span><span class="rt">5월 26일</span></div>
+      </div>
+      <div id="callPanel">
+        <div class="cp-name" id="cpName">경비실</div>
+        <div class="cp-state">통화중</div>
+        <div id="cpWave"></div>
+        <div class="cp-time" id="cpTime">00:00</div>
+        <button class="cp-end" id="cpEnd" aria-label="통화 종료">
+          <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.99.99 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .27-.11.52-.29.7l-1.78 1.78c-.18.18-.43.29-.71.29-.27 0-.52-.1-.7-.28a11.27 11.27 0 0 0-2.66-1.85.998.998 0 0 1-.56-.9v-3.1A15.66 15.66 0 0 0 12 9z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== SECURITY ===== -->
+    <div class="view" id="v-security">
+      <div class="vhead"><div class="vtitle">SECURITY</div><div class="vsub">보안 · 안심 제어</div></div>
+      <div class="vclock" data-clock>10:13</div>
+      <div class="hero" id="awayHero">
+        <div class="htxt"><div class="ht">외출 모드</div><div class="hs">집을 비울 때 한 번에 안심 설정</div></div>
+        <div class="bigsw"></div>
+      </div>
+      <div class="seclist" id="secList"></div>
+    </div>
+
+    <div id="dim"></div>
+
+    <!-- nav -->
+    <div class="nav" id="nav">
+      <div class="nbtn on" data-view="home"><img src="assets/dock_home.svg" alt="홈"></div>
+      <div class="nbtn" data-view="menu"><img src="assets/dock_grid.svg" alt="메뉴"></div>
+      <div class="nbtn" data-view="phone"><img src="assets/dock_phone.svg" alt="통화"></div>
+      <div class="nbtn" data-view="security"><img src="assets/dock_shield.svg" alt="보안"></div>
+    </div>
+
+    <!-- bottom sheet -->
+    <div id="scrim"></div>
+    <div id="sheet"><div class="handle"></div><div id="sheetBody"></div></div>
+
+    <!-- weather popup -->
+    <div id="wPop" role="dialog" aria-hidden="true">
+      <div class="wpHead">
+        <div>
+          <div class="wpTitle">WEATHER</div>
+          <div class="wpSub">이번 주 날씨 · 공기질</div>
+        </div>
+        <button class="wpClose" id="wpClose" aria-label="닫기">
+          <svg viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
+        </button>
+      </div>
+      <div class="wpBody">
+        <div class="wpHero">
+          <div>
+            <div class="hDate" id="hpDate">2026.05.31 일요일</div>
+            <div class="hLoc">서울 송파구 · 오전 10:13 기준</div>
+          </div>
+          <div class="hMain">
+            <div class="hIcon" id="hpIcon"></div>
+            <div>
+              <div class="hTemp"><span id="hpTemp">27</span><i>°</i></div>
+              <div class="hCond" id="hpCond">맑음</div>
+              <div class="hRange">최고 <b id="hpHi">28</b>° · 최저 <em id="hpLo">18</em>°</div>
+            </div>
+          </div>
+          <div class="hQuick">
+            <div class="qi"><div class="qiLbl">체감온도</div><div class="qiVal" id="hpFeel">29°</div></div>
+            <div class="qi"><div class="qiLbl">습도</div><div class="qiVal" id="hpHum2">62%</div></div>
+            <div class="qi"><div class="qiLbl">바람</div><div class="qiVal" id="hpWind">2.1 m/s</div></div>
+            <div class="qi"><div class="qiLbl">강수확률</div><div class="qiVal" id="hpRain">0%</div></div>
+          </div>
+        </div>
+        <div class="wpRight">
+          <div class="wpAir" id="wpAir"></div>
+          <div class="wpWeek">
+            <div class="wkH">7일 예보</div>
+            <div class="wkList" id="wkList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- notification drawer -->
+    <div id="noti">
+      <div class="nt">알림</div>
+      <div class="ncard"><div class="nico"><img src="assets/dock_phone.svg" alt=""></div><div class="nbody"><div class="nh">택배 도착</div><div class="np">5월 28일부터 경비실에서 보관중 · 1건</div></div><div class="ntime">방금</div></div>
+      <div class="ncard"><div class="nico teal"><img src="assets/bell2.svg" alt=""></div><div class="nbody"><div class="nh">경비실 공지</div><div class="np">금일 14시 단지 정기 소독이 진행됩니다.</div></div><div class="ntime">1시간 전</div></div>
+      <div class="ncard"><div class="nico"><img src="assets/sun.svg" alt=""></div><div class="nbody"><div class="nh">오늘의 날씨</div><div class="np">맑음 · 낮 최고 27°, 외출하기 좋아요 ☀️</div></div><div class="ntime">오전 7:00</div></div>
+    </div>
+
+  </div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const stage=$('#stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1406);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+const toast=$('#toast');let tT;
+function showToast(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>toast.classList.remove('show'),1600);}
+
+/* clock */
+const pad=n=>String(n).padStart(2,'0');
+const rayData={
+  1:{bx:80,by:60,a:-74,L:35},2:{bx:85,by:75,a:-31,L:42},3:{bx:89,by:86,a:0,L:102},
+  4:{bx:85,by:100,a:34,L:50},5:{bx:75,by:110,a:59,L:41},6:{bx:60,by:115,a:90,L:37},
+  7:{bx:50,by:115,a:124,L:35},8:{bx:35,by:100,a:159,L:33},9:{bx:30,by:86,a:180,L:30},
+  10:{bx:35,by:70,a:-153,L:30},11:{bx:48,by:58,a:-112,L:62},12:{bx:64,by:56,a:-86,L:34}
+};
+function tick(){
+  const d=new Date();const H=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
+  const t=pad(H)+':'+pad(m);
+  $$('[data-clock]').forEach(e=>e.textContent=t);
+  const hcl=$('#hClockTime');if(hcl)hcl.textContent=t;
+  // ray index: 1..12 (12 = top/12 o'clock)
+  const hourFloat=(H%12)+m/60;
+  let hourIdx=Math.round(hourFloat)%12;if(hourIdx===0)hourIdx=12;
+  const minFloat=m/5+s/300;
+  let minIdx=Math.round(minFloat)%12;if(minIdx===0)minIdx=12;
+  const Lshort=22,Lhour=52,Lmin=92;
+  for(let i=1;i<=12;i++){
+    const rd=rayData[i];let tgt=Lshort;
+    if(i===minIdx)tgt=Lmin;else if(i===hourIdx)tgt=Lhour;
+    const sc=tgt/rd.L;
+    const g=document.getElementById('r'+i);
+    if(g)g.setAttribute('transform',
+      `translate(${rd.bx} ${rd.by}) rotate(${rd.a}) scale(${sc} 1) rotate(${-rd.a}) translate(${-rd.bx} ${-rd.by})`);
+  }
+  const secA=(s/60)*360-90;
+  const sh=$('#secHand');if(sh)sh.setAttribute('transform',`rotate(${secA} 59.7473 85.7156)`);
+}
+tick();setInterval(tick,1000);
+
+/* ===== view switching ===== */
+const views={home:$('#v-home'),menu:$('#v-menu'),phone:$('#v-phone'),security:$('#v-security')};
+let cur='home';
+function setView(name){
+  if(name===cur)return;
+  views[cur].classList.remove('active');views[name].classList.add('active');
+  $$('.nav .nbtn').forEach(b=>b.classList.toggle('on',b.dataset.view===name));
+  cur=name;
+  if(name!=='phone')endCall();
+}
+$$('.nav .nbtn').forEach(b=>b.addEventListener('click',()=>{setView(b.dataset.view);}));
+
+/* ===== home hotspots ===== */
+$$('#v-home .hot').forEach(h=>{
+  h.addEventListener('click',()=>{
+    h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),360);
+    const a=h.dataset.act;
+    if(a==='noti')toggleNoti();
+    else if(a==='cal')showToast('5월 28일 · 등록된 일정이 없어요');
+    else if(a.startsWith('view:'))setView(a.split(':')[1]);
+  });
+});
+
+/* ===== carousel ===== */
+const track=$('#track'),nSlide=track.children.length,dotsW=$('#dots');let idx=0;
+for(let i=0;i<nSlide;i++){const b=document.createElement('b');b.onclick=()=>go(i);dotsW.appendChild(b);}
+const dots=[...dotsW.children];
+function go(i){idx=(i+nSlide)%nSlide;track.style.transform=`translateX(${-idx*434.587}px)`;dots.forEach((d,k)=>d.classList.toggle('on',k===idx));}
+go(0);
+let ds=null;const carousel=$('#carousel');
+const cdown=x=>{ds=x;track.style.transition='none';},cmove=x=>{if(ds!==null)track.style.transform=`translateX(${-idx*434.587+(x-ds)}px)`;},cup=x=>{if(ds===null)return;const dx=x-ds;track.style.transition='';dx<-50?go(idx+1):dx>50?go(idx-1):go(idx);ds=null;};
+carousel.addEventListener('mousedown',e=>{e.preventDefault();cdown(e.clientX);});
+addEventListener('mousemove',e=>cmove(e.clientX));addEventListener('mouseup',e=>cup(e.clientX));
+carousel.addEventListener('touchstart',e=>cdown(e.touches[0].clientX),{passive:true});
+carousel.addEventListener('touchmove',e=>cmove(e.touches[0].clientX),{passive:true});
+carousel.addEventListener('touchend',e=>cup(e.changedTouches[0].clientX));
+
+/* ===== notification drawer ===== */
+const noti=$('#noti');let notiOn=false;
+function toggleNoti(){notiOn=!notiOn;noti.classList.toggle('on',notiOn);}
+$('#noti').addEventListener('click',e=>{if(e.target===noti)toggleNoti();});
+
+/* ===== lighting dim ===== */
+const dim=$('#dim');
+let light={on:true,bright:80};
+function applyLight(){
+  dim.style.opacity=light.on?String((100-light.bright)/100*0.7):'0.86';
+  document.body.classList.toggle('lamp-off',!light.on);
+}
+
+/* ===== HOME CONTROL: inline cards ===== */
+let temp=24, hum=67, vent='AUTO';
+const TEMP_MIN=18, TEMP_MAX=30;
+const VENT_MODES=['AUTO','STRONG','WEAK','OFF']; let ventIdx=0;
+
+// Temperature: warm tint grows DOWN from top of stripes when hot; cool tint grows UP when cold.
+// Mid (24°) shows the original PNG stripe pattern with no extra tint.
+const tempWarmEl=$('#tempWarm'), tempCoolEl=$('#tempCool');
+function paintTemp(){
+  $('#vTemp').textContent=temp;
+  const w=(temp-TEMP_MIN)/(TEMP_MAX-TEMP_MIN); // 0..1
+  // 0.5 = neutral (no tint); >0.5 = warmer; <0.5 = cooler
+  const warmH = Math.max(0, (w-0.5)*2)*100; // 0..100 %
+  const coolH = Math.max(0, (0.5-w)*2)*100;
+  tempWarmEl.style.height = warmH.toFixed(1)+'%';
+  tempCoolEl.style.height = coolH.toFixed(1)+'%';
+}
+
+// Humidity: cream wash reveals rays from center outward as hum increases.
+function paintHum(){
+  $('#vHum').textContent=hum;
+  const w=hum/100;
+  // humD = radius% at which cream wash starts. 0=>10%, 1=>125%
+  const humD=(10 + w*115).toFixed(0)+'%';
+  $('#cHum').style.setProperty('--humD', humD);
+}
+
+// Press-and-drag helper
+function makeDrag(el,axis,onStart,onMove,onTap){
+  let pid=null, sx=0, sy=0, moved=false;
+  el.addEventListener('pointerdown',e=>{
+    pid=e.pointerId; sx=e.clientX; sy=e.clientY; moved=false;
+    el.setPointerCapture(pid);
+    onStart&&onStart();
+  });
+  el.addEventListener('pointermove',e=>{
+    if(pid===null)return;
+    const dx=e.clientX-sx, dy=e.clientY-sy;
+    if(!moved && Math.hypot(dx,dy)>4){moved=true; el.classList.add('dragging');}
+    if(moved){
+      const d = axis==='y' ? -dy : dx; // up = increase for y, right = increase for x
+      onMove(d, dx, dy);
+    }
+  });
+  const end=e=>{
+    if(pid===null)return; pid=null;
+    if(!moved){onTap&&onTap();}
+    el.classList.remove('dragging');
+  };
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+  el.addEventListener('lostpointercapture',end);
+}
+
+// Light: click toggles
+const cLight=$('#cLight'),vLight=$('#vLight');
+function applyLightCard(){
+  cLight.classList.toggle('on',light.on);
+  cLight.classList.toggle('off',!light.on);
+  vLight.textContent=light.on?'ON':'OFF';
+  applyLight();
+}
+makeDrag(cLight,'tap',null,null,()=>{
+  light.on=!light.on;
+  applyLightCard();
+  showToast(light.on?'조명을 켰어요':'조명을 껐어요');
+});
+
+// Temp: press + vertical drag
+const cTemp=$('#cTemp');
+let _tempStartV=0;
+makeDrag(cTemp,'y',
+  ()=>{_tempStartV=temp;},
+  (d)=>{
+    // 4px = 1° (smooth)
+    const nv=Math.max(TEMP_MIN,Math.min(TEMP_MAX,Math.round(_tempStartV+d/4)));
+    if(nv!==temp){temp=nv;paintTemp();}
+  },
+  ()=>{showToast('길게 눌러 위·아래로 드래그하세요');}
+);
+
+// Hum: press + horizontal drag
+const cHum=$('#cHum');
+let _humStartV=0;
+makeDrag(cHum,'x',
+  ()=>{_humStartV=hum;},
+  (d)=>{
+    // 2px = 1%
+    const nv=Math.max(0,Math.min(100,Math.round(_humStartV+d/2)));
+    if(nv!==hum){hum=nv;paintHum();}
+  },
+  ()=>{showToast('길게 눌러 좌·우로 드래그하세요');}
+);
+
+// Vent: click cycles modes
+const cVent=$('#cVent'),vVent=$('#vVent');
+function applyVent(){
+  vent=VENT_MODES[ventIdx];
+  vVent.textContent=vent;
+  cVent.className='ctrl c-vent m-'+vent.toLowerCase();
+  cVent.classList.add(vent.toLowerCase()==='auto'?'m-auto':'m-'+vent.toLowerCase());
+}
+applyVent();
+makeDrag(cVent,'tap',null,null,()=>{
+  ventIdx=(ventIdx+1)%VENT_MODES.length;
+  applyVent();
+  showToast('환기 모드 · '+vent);
+});
+
+paintTemp();paintHum();applyLightCard();
+
+/* ===== Weather widget + popup ===== */
+const WEEK=[
+  {d:'오늘',date:'5/31',k:'sunny',l:'맑음',hi:28,lo:18,rain:0,feel:29,wind:2.1,hum:62},
+  {d:'월',date:'6/1',k:'cloudy',l:'구름 많음',hi:26,lo:19,rain:20},
+  {d:'화',date:'6/2',k:'rainy',l:'비',hi:22,lo:17,rain:80},
+  {d:'수',date:'6/3',k:'rainy',l:'소나기',hi:21,lo:16,rain:65},
+  {d:'목',date:'6/4',k:'cloudy',l:'흐림',hi:24,lo:18,rain:30},
+  {d:'금',date:'6/5',k:'sunny',l:'맑음',hi:26,lo:19,rain:0},
+  {d:'토',date:'6/6',k:'stormy',l:'천둥번개',hi:23,lo:17,rain:75},
+];
+const AIR=[
+  {l:'미세먼지',v:42,u:'㎍/㎥',g:'보통',c:'#f4c44a'},
+  {l:'초미세먼지',v:18,u:'㎍/㎥',g:'좋음',c:'#5fcf80'},
+  {l:'자외선',v:7,u:'',g:'높음',c:'#fd7726'},
+  {l:'오존',v:0.042,u:'ppm',g:'보통',c:'#f4c44a'},
+];
+
+function miniWeatherSVG(k){
+  // small inline svg for popup, same style as widget
+  const rays = k==='sunny' ? `
+    <g class="mSun">
+      <g fill="#FD7726">
+        <polygon points="50,4 58,24 42,24"/>
+        <polygon points="86,14 78,32 66,20"/>
+        <polygon points="98,44 78,50 78,38"/>
+        <polygon points="92,78 74,68 82,58"/>
+        <polygon points="56,90 48,72 64,72"/>
+        <polygon points="18,10 34,22 24,30"/>
+      </g>
+      <circle cx="54" cy="46" r="20" fill="#FFB347"/>
+    </g>`:'';
+  const cloud = (k!=='sunny') ? `
+    <g class="mCloud"><path d="M 6 64 Q 6 46 24 46 Q 28 32 46 34 Q 60 32 64 46 Q 76 46 76 60 Q 76 76 56 76 L 20 76 Q 6 76 6 64 Z" fill="#f0e7d2" stroke="#c9bea7" stroke-width="1.6"/></g>` :
+    `<g class="mCloud"><path d="M 6 76 Q 6 60 22 60 Q 26 50 42 52 Q 54 50 58 62 Q 68 62 68 74 Q 68 88 52 88 L 20 88 Q 6 88 6 76 Z" fill="#f0e7d2" stroke="#c9bea7" stroke-width="1.4" transform="scale(.75) translate(0 0)"/></g>`;
+  const rain = (k==='rainy'||k==='stormy') ? `<g class="mRain"><line x1="22" y1="80" x2="20" y2="92" stroke="#3aa7d8" stroke-width="2.5" stroke-linecap="round"/><line x1="38" y1="78" x2="36" y2="92" stroke="#3aa7d8" stroke-width="2.5" stroke-linecap="round"/><line x1="54" y1="80" x2="52" y2="92" stroke="#3aa7d8" stroke-width="2.5" stroke-linecap="round"/></g>` : '';
+  const snow = (k==='snowy') ? `<g class="mSnow"><circle cx="22" cy="84" r="3" fill="#fff" stroke="#c9bea7" stroke-width="1"/><circle cx="40" cy="88" r="3" fill="#fff" stroke="#c9bea7" stroke-width="1"/><circle cx="56" cy="84" r="3" fill="#fff" stroke="#c9bea7" stroke-width="1"/></g>` : '';
+  const bolt = (k==='stormy') ? `<g><path d="M44 56 L34 74 L42 74 L38 88 L52 70 L44 70 L48 56 Z" fill="#ffd028" stroke="#fd7726" stroke-width="1.3" stroke-linejoin="round"/></g>` : '';
+  return `<div class="miniWeather t-${k}"><svg viewBox="0 0 100 100">${rays}${cloud}${rain}${snow}${bolt}</svg></div>`;
+}
+
+const wEl=$('#weather'),wTxt=$('#wTemp'),wLbl=$('#wLbl');
+function applyWeather(){
+  const w=WEEK[0];
+  wEl.className='w-'+w.k;
+  wTxt.textContent=w.hi;
+  wLbl.textContent=w.l;
+}
+
+// Build popup contents
+function buildPopup(){
+  // air cards
+  $('#wpAir').innerHTML=AIR.map(a=>`
+    <div class="airCard" style="--ac:${a.c}">
+      <div class="acLbl">${a.l}</div>
+      <div class="acVal">${a.v}<span class="acUnit">${a.u}</span></div>
+      <div class="acGrade">${a.g}</div>
+    </div>`).join('');
+  // hero today
+  const t=WEEK[0];
+  $('#hpIcon').innerHTML=miniWeatherSVG(t.k);
+  $('#hpTemp').textContent=t.hi;
+  $('#hpCond').textContent=t.l;
+  $('#hpHi').textContent=t.hi;
+  $('#hpLo').textContent=t.lo;
+  $('#hpFeel').textContent=(t.feel||t.hi+2)+'°';
+  $('#hpHum2').textContent=(t.hum||62)+'%';
+  $('#hpWind').textContent=(t.wind||2.1)+' m/s';
+  $('#hpRain').textContent=t.rain+'%';
+  // weekly list
+  const tHi=Math.max(...WEEK.map(w=>w.hi)),tLo=Math.min(...WEEK.map(w=>w.lo));
+  const span=tHi-tLo;
+  $('#wkList').innerHTML=WEEK.map((w,i)=>{
+    const lpc=((w.lo-tLo)/span)*100;
+    const hpc=((w.hi-tLo)/span)*100;
+    const barL=lpc, barW=hpc-lpc;
+    return `<div class="wkRow ${i===0?'today':''}">
+      <div>
+        <div class="wkDay">${w.d}</div>
+        <div class="wkDate">${w.date}</div>
+      </div>
+      <div class="wkIcon">${miniWeatherSVG(w.k)}</div>
+      <div style="font-size:18px;color:rgba(47,37,24,.75);font-weight:500;">${w.l}</div>
+      <div class="wkRain ${w.rain===0?'dry':''}">${w.rain}%</div>
+      <div class="wkRange">
+        <span class="wkLo">${w.lo}°</span>
+        <span class="wkBar"><i style="left:${barL}%;width:${barW}%;"></i></span>
+        <span class="wkHi">${w.hi}°</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+buildPopup();
+
+// Open / close popup
+const wPop=$('#wPop'), wScrim=$('#scrim');
+let wPopOn=false;
+function openWPop(){
+  if(wPopOn)return;
+  wPopOn=true;
+  wScrim.classList.add('on');
+  wPop.classList.add('on');
+  console.log('[weather] popup opened');
+}
+function closeWPop(){
+  wPopOn=false;
+  wPop.classList.remove('on');
+  wScrim.classList.remove('on');
+}
+wEl.addEventListener('click',openWPop);
+$('#wpClose').addEventListener('click',closeWPop);
+wScrim.addEventListener('click',()=>{if(wPopOn)closeWPop();});
+
+applyWeather();
+
+/* ===== bottom sheet (used by menu only for some controls) ===== */
+const scrim=$('#scrim'),sheet=$('#sheet'),sheetBody=$('#sheetBody');
+function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');}
+scrim.addEventListener('click',closeSheet);
+function openSheet(key){
+  sheetBody.innerHTML=sheetHTML(key);
+  wireSheet(key);
+  scrim.classList.add('on');sheet.classList.add('on');
+}
+function sheetHTML(k){
+  if(k==='light')return `
+    <div class="sh-title">조명</div><div class="sh-sub">거실 · 분위기를 조절해보세요</div>
+    <div class="toggleBig"><div class="tg ${light.on?'on':''}" id="lt"></div><div class="tgtxt" id="ltx">${light.on?'ON':'OFF'}</div></div>
+    <div class="sliderRow"><label>밝기 <span id="brv">${light.bright}%</span></label><input class="range" id="br" type="range" min="0" max="100" value="${light.bright}"></div>
+    <div class="chips"><button class="chip on">거실</button><button class="chip">침실</button><button class="chip">주방</button></div>`;
+  if(k==='temp')return `
+    <div class="sh-title">온도</div><div class="sh-sub">실내 목표 온도를 맞춰보세요</div>
+    <div class="stepper"><button id="tm">−</button><div class="bignum"><span id="tv">${temp}</span><span>°</span></div><button id="tp">+</button></div>`;
+  if(k==='hum')return `
+    <div class="sh-title">습도</div><div class="sh-sub">현재 실내 습도는 쾌적해요</div>
+    <div style="display:flex;align-items:center;gap:60px;"><div class="gauge" id="gg" style="--g:${hum}%"><div class="ginner"><div class="gv" id="hv">${hum}%</div><div class="gl">쾌적</div></div></div>
+    <div class="stepper"><button id="hm">−</button><button id="hp">+</button></div></div>`;
+  if(k==='vent')return `
+    <div class="sh-title">환기</div><div class="sh-sub">청정 환기 모드를 선택하세요</div>
+    <div class="fanbox m-${vent==='AUTO'?'auto':vent}" id="fb">
+      <div class="fanwrap"><div class="spin"><img src="assets/auto_fan2.svg" alt=""></div></div>
+      <div class="chips"><button class="chip ${vent==='AUTO'?'on':''}" data-v="AUTO">AUTO</button><button class="chip ${vent==='강'?'on':''}" data-v="강">강</button><button class="chip ${vent==='약'?'on':''}" data-v="약">약</button><button class="chip ${vent==='off'?'on':''}" data-v="off">끄기</button></div>
+    </div>`;
+  return '';
+}
+function wireSheet(k){
+  if(k==='light'){
+    const tg=$('#lt'),tx=$('#ltx'),br=$('#br'),brv=$('#brv');
+    tg.onclick=()=>{light.on=!light.on;tg.classList.toggle('on',light.on);tx.textContent=light.on?'ON':'OFF';applyLight();showToast(light.on?'조명을 켰어요':'조명을 껐어요');};
+    br.oninput=()=>{light.bright=+br.value;brv.textContent=light.bright+'%';if(!light.on){light.on=true;tg.classList.add('on');tx.textContent='ON';}applyLight();};
+    $$('#sheetBody .chip').forEach(c=>c.onclick=()=>{$$('#sheetBody .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');showToast(c.textContent+' 조명 선택');});
+  }
+  if(k==='temp'){
+    const tv=$('#tv');const set=d=>{temp=Math.max(18,Math.min(30,temp+d));tv.textContent=temp;showToast('목표 온도 '+temp+'°');};
+    $('#tm').onclick=()=>set(-1);$('#tp').onclick=()=>set(1);
+  }
+  if(k==='hum'){
+    const hv=$('#hv'),gg=$('#gg');const set=d=>{hum=Math.max(0,Math.min(100,hum+d));hv.textContent=hum+'%';gg.style.setProperty('--g',hum+'%');};
+    $('#hm').onclick=()=>set(-3);$('#hp').onclick=()=>set(3);
+  }
+  if(k==='vent'){
+    const fb=$('#fb');
+    $$('#sheetBody .chip').forEach(c=>c.onclick=()=>{
+      vent=c.dataset.v;$$('#sheetBody .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');
+      fb.className='fanbox m-'+(vent==='AUTO'?'auto':vent);
+      showToast('환기 '+(vent==='off'?'꺼짐':vent));
+    });
+  }
+}
+
+/* ===== MENU tiles ===== */
+const tiles=[
+  {k:'light',ic:'lamp',l:'조명',s:'3개 켜짐',on:true},
+  {k:'temp',ic:'sun',l:'난방',s:'24° 유지',on:true},
+  {k:'vent',ic:'auto_fan1',l:'환기',s:'AUTO',on:true},
+  {k:'gas',ic:'dock_shield',l:'가스',s:'잠금',on:false},
+  {k:'hum',ic:'humidity',l:'에너지',s:'정상',on:true},
+  {k:'park',ic:'car',l:'주차 위치',s:'B1-3',on:true},
+];
+$('#menuGrid').innerHTML=tiles.map(t=>`
+  <button class="tile ${t.on?'':'off'}" data-k="${t.k}">
+    <span class="tchip">${t.on?'ON':'OFF'}</span>
+    <span class="ticon"><img src="assets/${t.ic}.svg" alt=""></span>
+    <span class="tlabel">${t.l}</span><span class="tstat">${t.s}</span>
+  </button>`).join('');
+function flashCtrl(k){
+  const id={light:'cLight',temp:'cTemp',hum:'cHum',vent:'cVent'}[k];
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.classList.add('flash-pulse');
+  setTimeout(()=>el.classList.remove('flash-pulse'),900);
+}
+$$('#menuGrid .tile').forEach(t=>t.addEventListener('click',()=>{
+  const k=t.dataset.k;
+  if(['light','temp','hum','vent'].includes(k)){setView('home');setTimeout(()=>flashCtrl(k),360);}
+  else if(k==='park'){setView('home');setTimeout(()=>go(2),300);showToast('주차 위치 · B1-3 12가 3456');}
+  else{const chip=t.querySelector('.tchip');const on=t.classList.toggle('off')===false;chip.textContent=on?'ON':'OFF';showToast(t.querySelector('.tlabel').textContent+(on?' 켜짐':' 꺼짐'));}
+}));
+
+/* ===== SECURITY ===== */
+const away=$('#awayHero');let awayOn=false;
+const secItems=[
+  {n:'방범 설정',ic:'dock_shield',on:false},
+  {n:'가스 밸브 차단',ic:'auto_fan1',on:true},
+  {n:'현관문 잠금',ic:'dock_home',on:true},
+  {n:'일괄 소등',ic:'lamp',on:false},
+  {n:'자동 환기',ic:'humidity',on:true},
+];
+$('#secList').innerHTML=secItems.map((s,i)=>`
+  <div class="secrow ${s.on?'on':''}" data-i="${i}">
+    <span class="si"><img src="assets/${s.ic}.svg" alt=""></span>
+    <span class="sname">${s.n}</span>
+    <span class="sstat">${s.on?'켜짐':'꺼짐'}</span>
+    <span class="sw ${s.on?'on':''}"></span>
+  </div>`).join('');
+$$('#secList .secrow').forEach(row=>row.addEventListener('click',()=>{
+  const sw=row.querySelector('.sw'),stat=row.querySelector('.sstat');
+  const on=sw.classList.toggle('on');row.classList.toggle('on',on);stat.textContent=on?'켜짐':'꺼짐';
+  showToast(row.querySelector('.sname').textContent+(on?' 켜짐':' 꺼짐'));
+}));
+away.addEventListener('click',()=>{
+  awayOn=!awayOn;away.classList.toggle('on',awayOn);
+  if(awayOn){ // turn everything secure
+    $$('#secList .secrow').forEach(r=>{r.classList.add('on');r.querySelector('.sw').classList.add('on');r.querySelector('.sstat').textContent='켜짐';});
+    showToast('외출 모드 ON · 단지 보안 일괄 설정 완료');
+  }else showToast('외출 모드 OFF');
+});
+
+/* ===== PHONE call ===== */
+const callPanel=$('#callPanel'),cpName=$('#cpName'),cpTime=$('#cpTime'),cpWave=$('#cpWave');
+let callT=null;
+for(let i=0;i<22;i++){const b=document.createElement('i');b.style.height=(20+Math.random()*80)+'px';b.style.animationDelay=(i%7*0.08)+'s';b.style.animationDuration=(0.6+Math.random()*0.5)+'s';cpWave.appendChild(b);}
+$$('.callbtn').forEach(b=>b.addEventListener('click',()=>startCall(b.dataset.call)));
+function startCall(name){
+  cpName.textContent=name;let s=0;cpTime.textContent='00:00';
+  callPanel.classList.add('on');
+  clearInterval(callT);callT=setInterval(()=>{s++;cpTime.textContent=pad(Math.floor(s/60))+':'+pad(s%60);},1000);
+}
+function endCall(){if(callT){clearInterval(callT);callT=null;}callPanel.classList.remove('on');}
+$('#cpEnd').addEventListener('click',()=>{endCall();showToast('통화 종료');});
+
+applyLight();
+</script>
+</body>
+</html>

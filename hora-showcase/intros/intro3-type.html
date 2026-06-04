@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HORA Intro 3 — 키네틱 타이포</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"/>
+<style>
+@font-face{font-family:'Boldonse';font-weight:400;font-display:swap;src:url('../assets/boldonse.woff2') format('woff2');}
+:root{--orange:#FD7726;--teal:#00E5CC;--cream:#FAF6F0;--ink:#0A0908;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--ink);font-family:'Pretendard',sans-serif;font-synthesis:none;word-break:keep-all;overflow-x:hidden;}
+.bd{font-family:'Boldonse','Pretendard',sans-serif;}
+.scroller{height:620vh;position:relative;}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--ink);}
+
+/* sweeping time words */
+.word{position:absolute;left:50%;top:50%;white-space:nowrap;font-weight:800;font-size:clamp(80px,18vw,260px);
+  letter-spacing:-.03em;line-height:1;will-change:transform,opacity;opacity:0;}
+.word.en{font-family:'Boldonse','Pretendard',sans-serif;font-weight:400;}
+
+/* assembled logo */
+.logowrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(76vw,800px);opacity:0;z-index:4;}
+.logowrap svg{width:100%;height:auto;display:block;overflow:visible;}
+.copy{position:absolute;left:0;right:0;top:64%;text-align:center;color:var(--cream);font-size:clamp(16px,2.2vw,24px);font-weight:500;opacity:0;z-index:4;}
+.copy .o{color:var(--orange);font-weight:700;}
+
+.hud{position:fixed;color:var(--cream);z-index:20;}
+.eyebrow{left:34px;top:34px;font-family:'Boldonse','Pretendard',sans-serif;font-size:12px;letter-spacing:.3em;}
+.clock{right:34px;top:34px;font-family:'Boldonse','Pretendard',sans-serif;font-size:clamp(16px,2vw,22px);}
+.back{left:34px;bottom:30px;font-size:12px;letter-spacing:.1em;}
+.scrollhint{right:34px;bottom:30px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;}}
+</style>
+</head>
+<body>
+<div class="hud eyebrow bd">A SUB BRAND OF KOCOM</div>
+<div class="hud clock bd" id="clock">06:00</div>
+<a class="hud back" href="index.html">← 인트로 목록</a>
+<div class="hud scrollhint" id="hint">SCROLL ↓</div>
+
+<div class="scroller">
+  <div class="stage">
+    <div class="word" id="w0" style="color:var(--orange)">아침</div>
+    <div class="word" id="w1" style="color:var(--cream)">정오</div>
+    <div class="word" id="w2" style="color:var(--orange)">저녁</div>
+    <div class="word" id="w3" style="color:var(--teal)">밤</div>
+    <div class="word en" id="w4" style="color:var(--cream);font-size:clamp(40px,8vw,120px)">HORA = 시간</div>
+    <div class="logowrap" id="logowrap"></div>
+    <div class="copy" id="copy">집의 <span class="o">시간</span>이 흐른다.</div>
+  </div>
+</div>
+
+<script src="_logo.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+$('#logowrap').innerHTML=HORA.wordmark('#FD932F','#FD932F','k');
+
+gsap.registerPlugin(ScrollTrigger);
+const clock=$('#clock');
+const tl=gsap.timeline({scrollTrigger:{trigger:'.scroller',start:'top top',end:'bottom bottom',scrub:1,
+  onUpdate:self=>{const m=Math.round(6*60+self.progress*(23.2*60-6*60));clock.textContent=pad(Math.floor(m/60))+':'+pad(m%60);
+    $('#hint').style.opacity=self.progress>0.05?'0':'1';}}});
+
+// helper: a word sweeps from right to left across its window, centred vertically with an offset
+function sweep(sel,yoff,start){
+  gsap.set(sel,{xPercent:-50,yPercent:-50,y:yoff});
+  tl.fromTo(sel,{x:'70vw',opacity:0,rotate:4},{x:'0vw',opacity:1,rotate:0,duration:1.0,ease:'power3.out'},start);
+  tl.to(sel,{x:'-72vw',opacity:0,rotate:-4,duration:1.1,ease:'power2.in'},start+1.2);
+}
+sweep('#w0',-120,0.2);
+sweep('#w1',60,1.1);
+sweep('#w2',-40,2.0);
+sweep('#w3',120,2.9);
+// "HORA = 시간" centre hit
+gsap.set('#w4',{xPercent:-50,yPercent:-50});
+tl.fromTo('#w4',{scale:.6,opacity:0},{scale:1,opacity:1,duration:.8,ease:'back.out(1.6)'},4.0);
+tl.to('#w4',{scale:1.5,opacity:0,duration:.9,ease:'power2.in'},4.9);
+
+// scattered logo glyphs assemble into the real wordmark
+tl.set('#logowrap',{opacity:1},5.4);
+const scatter={'#kH':{x:-220,y:-180,rotate:-50,scale:.3},'#kO':{x:0,y:240,rotate:140,scale:.2},
+  '#kR':{x:240,y:-160,rotate:55,scale:.3},'#kA':{x:300,y:170,rotate:30,scale:.35}};
+Object.entries(scatter).forEach(([id,v],i)=>{
+  gsap.set(id,{transformOrigin:'center'});
+  tl.fromTo(id,{x:v.x,y:v.y,rotate:v.rotate,scale:v.scale,opacity:0},
+    {x:0,y:0,rotate:0,scale:1,opacity:1,duration:1.1,ease:'power3.out'},5.5+i*0.12);
+});
+// sun final spin
+tl.fromTo('#kO',{rotate:-40},{rotate:0,duration:1,ease:'back.out(2)'},6.4);
+tl.fromTo('#copy',{opacity:0,y:18},{opacity:1,y:0,duration:.9,ease:'power3.out'},6.8);
+
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){tl.progress(0.999);}
+</script>
+</body>
+</html>

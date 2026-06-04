@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HORA Intro 4 — 깨어나는 월패드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"/>
+<style>
+@font-face{font-family:'Boldonse';font-weight:400;font-display:swap;src:url('../assets/boldonse.woff2') format('woff2');}
+:root{--orange:#FD7726;--teal:#00E5CC;--cream:#FAF6F0;--ink:#0A0908;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--ink);font-family:'Pretendard',sans-serif;font-synthesis:none;word-break:keep-all;overflow-x:hidden;}
+.bd{font-family:'Boldonse','Pretendard',sans-serif;}
+.scroller{height:600vh;position:relative;}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--ink);display:flex;align-items:center;justify-content:center;}
+
+/* device */
+.device{position:relative;width:min(74vw,720px);aspect-ratio:4/3;}
+.bezel{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.bezel path{fill:none;stroke:var(--cream);stroke-width:2;}
+.screen{position:absolute;inset:4.2%;background:var(--cream);opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%;overflow:hidden;}
+.screen .ssun{width:34%;}
+.screen .ssun svg{width:100%;height:auto;display:block;overflow:visible;transform-origin:50% 50%;}
+.screen .sgreet{white-space:nowrap;overflow:hidden;width:0;border-right:3px solid var(--orange);
+  font-family:'Pretendard';font-weight:700;font-size:clamp(15px,2.4vw,28px);color:var(--ink);}
+
+/* finale logo */
+.logowrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(76vw,800px);opacity:0;z-index:5;}
+.logowrap svg{width:100%;height:auto;display:block;overflow:visible;}
+.copy{position:absolute;left:0;right:0;top:64%;text-align:center;color:var(--cream);font-size:clamp(16px,2.2vw,24px);font-weight:500;opacity:0;z-index:5;}
+.copy .o{color:var(--orange);font-weight:700;}
+
+.hud{position:fixed;color:var(--cream);z-index:20;}
+.eyebrow{left:34px;top:34px;font-family:'Boldonse','Pretendard',sans-serif;font-size:12px;letter-spacing:.3em;}
+.idx{right:34px;top:34px;font-family:'Boldonse','Pretendard',sans-serif;font-size:12px;letter-spacing:.1em;}
+.back{left:34px;bottom:30px;font-size:12px;letter-spacing:.1em;}
+.scrollhint{right:34px;bottom:30px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;}}
+</style>
+</head>
+<body>
+<div class="hud eyebrow bd">A SUB BRAND OF KOCOM</div>
+<div class="hud idx bd">깨어나는 월패드</div>
+<a class="hud back" href="index.html">← 인트로 목록</a>
+<div class="hud scrollhint" id="hint">SCROLL ↓</div>
+
+<div class="scroller">
+  <div class="stage">
+    <div class="device" id="device">
+      <svg class="bezel" viewBox="0 0 400 300"><path id="bezelPath" d="M24,2 H376 A22,22 0 0 1 398,24 V276 A22,22 0 0 1 376,298 H24 A22,22 0 0 1 2,276 V24 A22,22 0 0 1 24,2 Z"/></svg>
+      <div class="screen" id="screen">
+        <div class="ssun" id="ssun"></div>
+        <div class="sgreet" id="sgreet">좋은 아침이에요, 예진님</div>
+      </div>
+    </div>
+    <div class="logowrap" id="logowrap"></div>
+    <div class="copy" id="copy">집의 <span class="o">시간</span>이 흐른다.</div>
+  </div>
+</div>
+
+<script src="_logo.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+$('#ssun').innerHTML=HORA.sun('#FD7726');
+$('#logowrap').innerHTML=HORA.wordmark('#FD932F','#FD932F','b');
+
+gsap.registerPlugin(ScrollTrigger);
+const bz=$('#bezelPath');const L=bz.getTotalLength();bz.style.strokeDasharray=L;bz.style.strokeDashoffset=L;
+const greet=$('#sgreet');const gw=greet.scrollWidth;       // measure full text width
+const tl=gsap.timeline({scrollTrigger:{trigger:'.scroller',start:'top top',end:'bottom bottom',scrub:1,
+  onUpdate:self=>{$('#hint').style.opacity=self.progress>0.05?'0':'1';}}});
+
+// 1) device outline draws
+tl.to(bz,{strokeDashoffset:0,duration:1.6,ease:'power1.inOut'},0);
+// 2) power on — screen lights up
+tl.fromTo('#screen',{opacity:0},{opacity:1,duration:0.5,ease:'power2.out'},1.6);
+// 3) sun clock spins in
+tl.fromTo('#ssun svg',{scale:0,rotate:-160},{scale:1,rotate:0,duration:0.9,ease:'back.out(1.6)'},2.0);
+// 4) greeting types out (caret blinks via opacity)
+tl.to(greet,{width:gw,duration:1.4,ease:'steps(18)'},2.7);
+tl.to(greet,{borderRightColor:'rgba(0,0,0,0)',duration:0.3},4.2);
+// hold a beat
+// 5) hand-off: device fades, the brand emerges (logo O = the same sun)
+tl.to('#device',{scale:1.06,opacity:0,duration:0.9,ease:'power2.in'},4.8);
+tl.set('#logowrap',{opacity:1},5.0);
+tl.fromTo('#bO',{scale:0,rotate:-120,opacity:0},{scale:1,rotate:0,opacity:1,duration:1.0,ease:'back.out(1.7)'},5.05);
+tl.fromTo('#bH',{opacity:0,x:-40},{opacity:1,x:0,duration:.7,ease:'power3.out'},5.4);
+tl.fromTo('#bR',{opacity:0,x:30},{opacity:1,x:0,duration:.7,ease:'power3.out'},5.55);
+tl.fromTo('#bA',{opacity:0,x:60},{opacity:1,x:0,duration:.7,ease:'power3.out'},5.7);
+tl.fromTo('#copy',{opacity:0,y:18},{opacity:1,y:0,duration:.9,ease:'power3.out'},6.1);
+
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){tl.progress(0.999);}
+</script>
+</body>
+</html>

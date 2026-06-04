@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HORA Intro 1 — 해의 항해</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"/>
+<style>
+@font-face{font-family:'Boldonse';font-weight:400;font-display:swap;src:url('../assets/boldonse.woff2') format('woff2');}
+:root{--orange:#FD7726;--teal:#00E5CC;--cream:#FAF6F0;--ink:#0A0908;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--ink);font-family:'Pretendard',sans-serif;font-synthesis:none;word-break:keep-all;overflow-x:hidden;}
+.bd{font-family:'Boldonse','Pretendard',sans-serif;}
+
+.scroller{height:600vh;position:relative;}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;}
+.bg{position:absolute;inset:0;background:var(--ink);}
+
+/* travelling sun (the logo's O emblem) */
+.skysun{position:absolute;left:12%;top:86%;width:min(30vw,300px);height:min(30vw,300px);will-change:left,top;}
+.skysun-c{position:absolute;inset:0;transform:translate(-50%,-50%);}
+.skysun svg{width:100%;height:100%;display:block;animation:spin 26s linear infinite;transform-origin:50% 50%;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* skyline */
+.skyline{position:absolute;left:0;right:0;bottom:0;width:100%;height:32vh;}
+.skyline svg{width:100%;height:100%;}
+.skyline path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;}
+
+/* finale logo (real wordmark) */
+.logobox{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:min(74vw,760px);opacity:0;}
+.logobox .hora-logo{width:100%;height:auto;display:block;overflow:visible;}
+.logobox #lgO{transform-box:fill-box;transform-origin:center;}
+.copy{position:absolute;left:0;right:0;top:64%;text-align:center;color:var(--cream);font-size:clamp(16px,2.2vw,24px);font-weight:500;opacity:0;}
+.copy .o{color:var(--orange);font-weight:700;}
+
+/* HUD (auto-contrast via difference blend) */
+.hud{position:fixed;color:#fff;mix-blend-mode:difference;z-index:20;}
+.eyebrow{left:34px;top:34px;font-family:'Boldonse','Pretendard',sans-serif;font-size:12px;letter-spacing:.3em;}
+.clock{left:50%;top:32px;transform:translateX(-50%);font-family:'Boldonse','Pretendard',sans-serif;font-size:clamp(20px,3vw,30px);letter-spacing:.04em;}
+.back{right:34px;top:34px;font-size:12px;letter-spacing:.1em;}
+.scrollhint{left:50%;bottom:30px;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;text-align:center;}
+.scrollhint .ln{display:block;width:1px;height:34px;background:#fff;margin:0 auto 10px;overflow:hidden;position:relative;}
+.scrollhint .ln::after{content:"";position:absolute;inset:0;background:#fff;animation:drop 1.8s cubic-bezier(.22,1,.36,1) infinite;}
+@keyframes drop{0%{transform:translateY(-100%)}60%,100%{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.skysun svg,.scrollhint .ln::after{animation:none!important;}}
+</style>
+</head>
+<body>
+<div class="hud eyebrow bd">A SUB BRAND OF KOCOM</div>
+<div class="hud clock bd" id="clock">06:00</div>
+<a class="hud back" href="index.html">← 인트로 목록</a>
+<div class="hud scrollhint" id="hint"><span class="ln"></span>SCROLL</div>
+
+<div class="scroller">
+  <div class="stage">
+    <div class="bg" id="bg"></div>
+    <div class="skyline"><svg viewBox="0 0 1440 220" preserveAspectRatio="none"><path id="skyPath" d="M0,220 L0,150 L60,150 L60,90 L120,90 L120,150 L210,150 L210,60 L250,60 L250,40 L290,40 L290,60 L330,60 L330,150 L420,150 L420,110 L470,110 L470,70 L520,70 L520,110 L560,110 L560,150 L650,150 L650,40 L700,40 L700,150 L800,150 L800,100 L860,100 L860,150 L960,150 L960,70 L1000,70 L1000,30 L1040,30 L1040,70 L1080,70 L1080,150 L1180,150 L1180,110 L1240,110 L1240,150 L1340,150 L1340,80 L1390,80 L1390,150 L1440,150 L1440,220 Z"/></svg></div>
+    <div class="skysun" id="skysun"><div class="skysun-c" id="skysunC"></div></div>
+    <div class="logobox" id="logobox"></div>
+    <div class="copy" id="copy">집의 <span class="o">시간</span>이 흐른다.</div>
+  </div>
+</div>
+
+<script src="_logo.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+$('#skysunC').innerHTML=HORA.sun('#FD7726');
+$('#logobox').innerHTML=HORA.wordmark('#FD932F','#FD932F','lg');
+
+gsap.registerPlugin(ScrollTrigger);
+const sky=$('#skyPath');const L=sky.getTotalLength();sky.style.strokeDasharray=L;sky.style.strokeDashoffset=L;
+const clock=$('#clock');
+
+const tl=gsap.timeline({scrollTrigger:{trigger:'.scroller',start:'top top',end:'bottom bottom',scrub:1,
+  onUpdate:self=>{const m=Math.round(6*60+self.progress*(23.2*60-6*60));clock.textContent=pad(Math.floor(m/60))+':'+pad(m%60);
+    $('#hint').style.opacity=self.progress>0.04?'0':'1';}}});
+
+// background: flat solid colours interpolating (never a gradient at any instant).
+// kept in cream/ink so the orange sun stays visible at every moment.
+tl.to('#bg',{keyframes:{backgroundColor:['#0A0908','#F2E4C9','#FAF6F0','#F2E4C9','#7A4A2E','#15100A','#0A0908']},duration:10,ease:'none'},0);
+
+// sun voyage: rise → noon → descend → drift toward centre
+tl.to('#skysun',{keyframes:{
+  left:['12%','30%','50%','70%','50%'],
+  top:['86%','44%','12%','44%','48%']
+},duration:8.6,ease:'none'},0);
+tl.to('#skysun',{scale:1.15,duration:2,ease:'sine.inOut',yoyo:true,repeat:1},3.4);
+
+// skyline draws in the morning, fades at dusk
+tl.to(sky,{strokeDashoffset:0,duration:2.4,ease:'none'},1.4);
+tl.to('.skyline',{opacity:0,duration:1,ease:'none'},7.2);
+
+// FINALE — real logo assembles, sky-sun hands off into the logo's O
+tl.to('#skysun',{scale:.62,duration:1.2,ease:'power2.inOut'},8.0);            // shrink toward O size
+tl.to('#skysun',{opacity:0,duration:0.5,ease:'power1.in'},8.7);              // fade as logo O appears
+tl.set('#logobox',{opacity:1},8.3);
+tl.fromTo('#lgO',{scale:0,rotation:-120,opacity:0},{scale:1,rotation:0,opacity:1,duration:1,ease:'back.out(1.7)'},8.5);
+tl.fromTo('#lgH',{opacity:0,x:-40},{opacity:1,x:0,duration:.7,ease:'power3.out'},8.9);
+tl.fromTo('#lgR',{opacity:0,x:30},{opacity:1,x:0,duration:.7,ease:'power3.out'},9.05);
+tl.fromTo('#lgA',{opacity:0,x:60},{opacity:1,x:0,duration:.7,ease:'power3.out'},9.2);
+tl.fromTo('#copy',{opacity:0,y:18},{opacity:1,y:0,duration:.9,ease:'power3.out'},9.5);
+
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){tl.progress(0.999);ScrollTrigger.getById&&0;}
+</script>
+</body>
+</html>

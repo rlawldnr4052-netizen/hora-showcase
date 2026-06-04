@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HORA — Orbit</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"/>
+<style>
+@font-face{font-family:'Boldonse';font-weight:400;font-display:swap;src:url('../assets/boldonse.woff2') format('woff2');}
+:root{--bg:#FFF6EE;--orange:#FD932F;--ink:#0E0B08;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'Boldonse','Pretendard',sans-serif;font-synthesis:none;overflow:hidden;color:var(--ink);height:100vh;}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+
+svg.rings{position:absolute;width:min(96vh,96vw);height:min(96vh,96vw);}
+svg.rings text{fill:var(--ink);font-family:'Boldonse','Pretendard',sans-serif;font-weight:400;}
+.ring{transform-box:view-box;}
+
+.center{position:absolute;width:min(40vh,40vw);height:min(40vh,40vw);display:flex;align-items:center;justify-content:center;}
+.counter{position:absolute;font-family:'Boldonse','Pretendard',sans-serif;font-size:clamp(34px,5.4vw,66px);color:var(--ink);letter-spacing:-.02em;}
+.counter sup{font-size:.34em;vertical-align:super;opacity:.5;margin-left:3px;}
+.hub{position:absolute;width:62%;opacity:0;transform:scale(.5);}
+.hub svg{width:100%;height:auto;display:block;overflow:visible;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <svg class="rings" id="rings" viewBox="-300 -300 600 600">
+    <defs>
+      <path id="c1" d="M -118,0 a 118,118 0 1,1 236,0 a 118,118 0 1,1 -236,0"/>
+      <path id="c2" d="M -180,0 a 180,180 0 1,1 360,0 a 180,180 0 1,1 -360,0"/>
+      <path id="c3" d="M -244,0 a 244,244 0 1,1 488,0 a 244,244 0 1,1 -488,0"/>
+    </defs>
+    <g class="ring" id="r1"><text font-size="15.5" letter-spacing="5"><textPath href="#c1" startOffset="0">HORA · TIME · HORA · TIME · HORA · TIME · </textPath></text></g>
+    <g class="ring" id="r2"><text font-size="14" letter-spacing="6" opacity=".7"><textPath href="#c2" startOffset="0">MORNING · NOON · EVENING · NIGHT · MORNING · NOON · EVENING · NIGHT · </textPath></text></g>
+    <g class="ring" id="r3"><text font-size="14.5" letter-spacing="5" opacity=".5"><textPath href="#c3" startOffset="0">A HOME IS NOT A SPACE BUT A TIME THAT FLOWS FROM MORNING TO NIGHT · A SUB BRAND OF KOCOM · </textPath></text></g>
+  </svg>
+
+  <div class="center" id="center">
+    <div class="counter" id="counter">0<sup>%</sup></div>
+    <div class="hub" id="hub"></div>
+  </div>
+</div>
+
+<script src="_logo.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const smoothstep=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t);};
+const friLerp=(c,t,s,dt)=>t+(c-t)*Math.exp(-s*dt);
+const easeOutCubic=t=>1-Math.pow(1-t,3);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* real sun-O hub */
+$('#hub').innerHTML=HORA.sunReal('#FD7726','sr');
+const hubSvg=$('#hub svg'), spin=$('#sr-spin');
+const spinState={a:0};
+const applySpin=()=>spin.setAttribute('transform',`rotate(${spinState.a})`);   // plain rotate → always about the viewBox centre (0,0)
+const O_CX=HORA.O_CX, O_CY=HORA.O_CY;
+const rayGs=$$('#hub .ray');
+const rayDir=rayGs.map(g=>{const b=g.getBBox();const x=b.x+b.width/2-O_CX,y=b.y+b.height/2-O_CY;const m=Math.hypot(x,y)||1;return{x:x/m,y:y/m,a:Math.atan2(y,x)};});
+
+/* rings + counter */
+const rings=[{el:$('#r1'),sp:7,a:0},{el:$('#r2'),sp:-5,a:0},{el:$('#r3'),sp:3.4,a:0}];
+const ringsSvg=$('#rings');ringsSvg.style.transformOrigin='50% 50%';ringsSvg.style.willChange='transform';
+
+/* split each ring's circular text into per-letter <tspan> for a one-by-one reveal */
+const SVGNS='http://www.w3.org/2000/svg';
+const ringTspans=rings.map(r=>{
+  const tp=r.el.querySelector('textPath');const txt=tp.textContent;tp.textContent='';const arr=[];
+  for(const ch of txt){const ts=document.createElementNS(SVGNS,'tspan');ts.textContent=ch;tp.appendChild(ts);arr.push(ts);}
+  return arr;
+});
+if(reduce){ringTspans.flat().forEach(t=>t.style.opacity='1');}
+else{
+  ringTspans.flat().forEach(t=>t.style.opacity='0');
+  const delay=[0.12,0.22,0.32], step=[0.02,0.016,0.012];
+  ringTspans.forEach((arr,i)=>gsap.to(arr,{opacity:1,duration:.35,ease:'power1.out',stagger:step[i],delay:delay[i]}));
+}
+
+let p=0, done=false, doneT=0, exiting=false;
+const LOAD_MS=3800;
+const EXT=14;   // ray bloom reach during the click-to-enter transition (svg units)
+let HW={unit:1,Lx:0,Ly:0};   // wordmark geometry (set in buildHero)
+let boost=0;
+const P={x:innerWidth/2,y:innerHeight/2,sx:innerWidth/2,sy:innerHeight/2};
+let cx=innerWidth/2, cy=innerHeight/2;
+function resize(){cx=innerWidth/2;cy=innerHeight/2;}
+addEventListener('resize',resize);resize();
+addEventListener('pointermove',e=>{const ndx=e.clientX-P.x;P.x=e.clientX;P.y=e.clientY;boost+=ndx*0.05;},{passive:true});
+
+let start=performance.now(), last=start;
+function frame(now){
+  let dt=(now-last)/1000;last=now;dt=Math.min(dt,1/30);
+  const t=(now-start)/1000;
+
+  const lin=clamp((now-start)/LOAD_MS,0,1);
+  if(!done){
+    p=1-Math.pow(1-lin,1.5);
+    $('#counter').innerHTML=Math.floor(p*100)+'<sup>%</sup>';
+    if(lin>=1){done=true;doneT=now;triggerFinale();}
+  }
+  boost=friLerp(boost,0,3,dt);
+  P.sx=friLerp(P.sx,P.x,12,dt);P.sy=friLerp(P.sy,P.y,12,dt);
+
+  // camera zooms out: letters start large (filling the screen) and recede/gather toward centre
+  const conv=1-smoothstep(0,1,lin);            // 1 → 0
+  if(!exiting) ringsSvg.style.transform=`scale(${1+1.3*conv})`;   // 2.3 → 1 camera zoom
+  rings.forEach((r,i)=>{
+    const slow=done?0.4:1;
+    const whirl=1+conv*2.2;                     // whirls while large, settles as it gathers
+    r.a += (r.sp*slow*whirl + boost*(i?1:1.6)) * dt;
+    const windRot=conv*(i%2?-50:65);
+    r.el.setAttribute('transform',`rotate(${r.a+windRot})`);
+  });
+
+  if(done && !exiting){
+    const k=smoothstep(0,700,now-doneT);
+    const pdx=P.sx-cx, pdy=P.sy-cy, pd=Math.hypot(pdx,pdy)||1;
+    const pAng=Math.atan2(pdy,pdx);
+    const prox=1-smoothstep(120,520,pd);
+    rayGs.forEach((g,i)=>{
+      const align=Math.max(0,Math.cos(rayDir[i].a-pAng));
+      const reach=(0.3 + smoothstep(0.4,1,align)*prox*2.4) * k;   // very subtle — shape never deforms
+      g.setAttribute('transform',`translate(${rayDir[i].x*reach} ${rayDir[i].y*reach})`);
+    });
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function triggerFinale(){
+  gsap.to('#counter',{opacity:0,scale:.7,duration:.5,ease:'power2.in'});
+  gsap.to('#hub',{opacity:1,scale:1,duration:1.1,ease:'back.out(1.5)',delay:.18});
+  gsap.fromTo(spinState,{a:-90},{a:0,duration:1.2,ease:'power3.out',delay:.18,onUpdate:applySpin});
+  // the sun is now interactive — click it to enter
+  const c=$('#center'); c.style.cursor='pointer';
+  gsap.to(spinState,{a:'+=360',duration:48,ease:'none',repeat:-1,onUpdate:applySpin,delay:1.5});  // slow idle drift
+  gsap.to('#hub',{scale:1.035,duration:1.8,ease:'sine.inOut',yoyo:true,repeat:-1,delay:1.6});     // subtle "press me" pulse
+  c.addEventListener('click',()=>{ if(done && !exiting) startExit(); });
+}
+
+/* click-to-enter: rings suck inward & vanish, the sun spins fast while its rays bloom
+   one-by-one and settle back into the clean mark, the background inverts, and the live
+   sun becomes the O of the HORA wordmark (hero). */
+function startExit(){
+  exiting=true;
+  $('#center').style.cursor='default';
+  gsap.killTweensOf('#hub'); gsap.killTweensOf(spinState);
+  gsap.set('#hub',{scale:1});
+  rayGs.forEach(g=>g.setAttribute('transform','translate(0 0)'));
+  buildHero();
+
+  if(reduce){
+    gsap.set(ringsSvg,{opacity:0});
+    gsap.set(['#hwH','#hwR','#hwA','#hwO'],{opacity:1,x:0,y:0});
+    gsap.set('#hub',{opacity:0});
+    gsap.set('#hwm',{x:cornerX(),y:cornerY(),scale:cornerScale(),transformOrigin:'0 0'});
+    setTimeout(gotoShowcase,800);
+    return;
+  }
+
+  const cur=spinState.a;
+  const target=(Math.floor(cur/360)+2)*360;     // ~2 smooth turns, landing upright (true logo)
+  const tl=gsap.timeline();
+  tl.to(ringsSvg,{scale:0,opacity:0,duration:0.65,ease:'power2.in'},0);                                       // 1) rings suck into centre & vanish
+  tl.to(spinState,{a:target,duration:1.8,ease:'power2.inOut',onUpdate:applySpin},0);                          // 2) smooth quick spin, gentler peak → rest upright
+  tl.to('#hub',{x:-HW.shift,duration:0.9,ease:'power2.inOut'},0);                                             //    glide the sun to its O slot → wordmark sits dead-centre
+  tl.fromTo(rayGs,{x:0,y:0},{x:i=>rayDir[i].x*EXT,y:i=>rayDir[i].y*EXT,duration:0.5,stagger:0.05,ease:'power2.out'},0.3); // 3) rays lengthen one-by-one…
+  tl.to(rayGs,{x:0,y:0,duration:0.6,stagger:0.03,ease:'power3.inOut'},1.15);                                  //    …then settle into the clean mark
+  tl.fromTo('#hwH',{opacity:0,x:-22},{opacity:1,x:0,duration:0.7,ease:'power3.out'},1.2);                     // 4) wordmark assembles around the live sun (O) — background unchanged
+  tl.fromTo('#hwR',{opacity:0,x:18},{opacity:1,x:0,duration:0.7,ease:'power3.out'},1.27);
+  tl.fromTo('#hwA',{opacity:0,x:32},{opacity:1,x:0,duration:0.7,ease:'power3.out'},1.33);
+  tl.add(()=>{gsap.set('#hwO',{opacity:1});gsap.set('#hub',{opacity:0});},2.15);                              // 5) hand the O over to the wordmark's own sun…
+  tl.to('#hwm',{x:cornerX(),y:cornerY(),scale:cornerScale(),transformOrigin:'0 0',duration:1.0,ease:'power3.inOut'},2.45); //    …then fly the whole HORA to the top-left
+  tl.add(gotoShowcase,3.65);                                                                                  // 6) over to the web showing
+}
+const CORNER_W=152, CORNER_X=42, CORNER_Y=34;
+function cornerScale(){return CORNER_W/(297*HW.unit);}
+function cornerX(){return CORNER_X-HW.Lx;}
+function cornerY(){return CORNER_Y-HW.Ly;}
+function gotoShowcase(){ try{sessionStorage.setItem('horaIntroDone','1');}catch(e){} window.location.href='../index.html'; }
+
+function buildHero(){
+  const r=$('#hub').getBoundingClientRect();
+  const unit=r.width/124, ccx=r.left+r.width/2, ccy=r.top+r.height/2;
+  HW.unit=unit; HW.shift=(148.5-115.05)*unit; HW.Lx=ccx-148.5*unit; HW.Ly=ccy-51.39*unit;   // centre the whole wordmark
+  // full wordmark, placed so its O lands exactly on the live sun (which acts as the O until the hand-off)
+  const wm=document.createElementNS(SVGNS,'svg');
+  wm.id='hwm'; wm.setAttribute('viewBox','0 0 297 103');
+  Object.assign(wm.style,{position:'fixed',width:(297*unit)+'px',height:(103*unit)+'px',
+    left:HW.Lx+'px',top:HW.Ly+'px',overflow:'visible',pointerEvents:'none',zIndex:'8'});
+  wm.innerHTML=`<g id="hwH"><path d="${HORA.H}" fill="#FD7726"/></g>`+
+               `<g id="hwR"><path d="${HORA.R}" fill="#FD7726"/></g>`+
+               `<g id="hwA"><path d="${HORA.A}" fill="#FD7726"/></g>`+
+               `<g id="hwO" style="opacity:0"><path d="${HORA.O}" fill="#FD7726"/></g>`;
+  document.body.appendChild(wm);
+  gsap.set(['#hwH','#hwR','#hwA'],{opacity:0});
+}
+</script>
+</body>
+</html>

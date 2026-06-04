@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HORA — HOME CONTROL · 직접 써보세요</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<style>
+/* ===== FONTS ===== */
+@font-face{font-family:'Boldonse';font-style:normal;font-weight:400;font-display:swap;src:url('assets/boldonse.woff2') format('woff2');}
+
+/* ===== TOKENS (FLAT — NO GRADIENTS) ===== */
+:root{
+  --orange:#FD7726;
+  --teal:#00E5CC;
+  --cream:#FAF6F0;
+  --cream2:#FFF9ED;
+  --ink:#0A0908;
+  --ink-soft:#15110D;
+  --sand:#EDE0C8;
+  --line:rgba(10,9,8,.12);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease2:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:'Pretendard',-apple-system,'Helvetica Neue',Arial,sans-serif;background:var(--ink);color:var(--ink);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;word-break:keep-all;font-synthesis:none;}
+.bd{font-family:'Boldonse','Pretendard',sans-serif;font-weight:400;letter-spacing:-.01em;}
+h2,h3{font-weight:800;}
+
+/* ===== GRAIN ===== */
+#grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:9000;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* ===== SCENE (the whole section reacts to the master light) ===== */
+#scene{position:relative;min-height:100vh;background:var(--cream);color:var(--ink);
+  padding:clamp(40px,6vw,84px) clamp(20px,5vw,72px);
+  transition:background .7s var(--ease),color .7s var(--ease);}
+#scene.off{background:var(--ink);color:var(--cream);--line:rgba(250,246,240,.14);}
+.wrap{max-width:1240px;margin:0 auto;}
+
+/* ===== HEADER ===== */
+.eyebrow{font-family:'Boldonse','Pretendard',sans-serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:14px;opacity:.85;}
+.eyebrow::before{content:"";width:34px;height:1.5px;background:currentColor;display:inline-block;}
+#scene h2{font-size:clamp(30px,5.2vw,68px);line-height:.98;letter-spacing:-.03em;margin:18px 0 4px;max-width:16ch;}
+#scene h2 em{font-style:normal;color:var(--orange);}
+.statusbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;}
+.pill{font-family:'Boldonse','Pretendard',sans-serif;font-size:12px;letter-spacing:-.01em;
+  border:1.5px solid var(--line);border-radius:100px;padding:8px 15px;display:inline-flex;align-items:center;gap:8px;
+  transition:border-color .5s,color .5s,background .4s;}
+.pill b{font-weight:400;}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);transition:background .4s;}
+.pill.sleep .dot{background:#6b6660;}
+
+/* ===== GRID ===== */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(14px,1.6vw,22px);margin-top:30px;}
+.card{position:relative;border-radius:24px;background:var(--cream2);border:1.5px solid var(--line);
+  min-height:clamp(248px,30vw,330px);padding:clamp(20px,2.4vw,32px);overflow:hidden;
+  display:flex;flex-direction:column;
+  transition:background .6s var(--ease),transform .5s var(--ease),box-shadow .5s var(--ease),filter .6s var(--ease),opacity .6s var(--ease),border-color .5s;}
+#scene.off .card{background:var(--ink-soft);}
+.card:hover{transform:translateY(-4px);box-shadow:0 24px 50px rgba(10,9,8,.14);}
+.card .clabel{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.card .clabel .en{font-family:'Boldonse','Pretendard',sans-serif;font-size:13px;letter-spacing:0;}
+.card .clabel .ko{font-size:12px;opacity:.55;font-weight:600;}
+.tag{font-family:'Boldonse','Pretendard',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  border:1.4px solid currentColor;border-radius:100px;padding:4px 10px;opacity:.5;}
+
+/* dimmed/disabled state when the house is asleep */
+#scene.off .card.dimmed{filter:grayscale(.7) brightness(.62);opacity:.5;pointer-events:none;}
+
+/* ===== LIGHT (master) ===== */
+.card.light{grid-column:1 / -1;flex-direction:row;align-items:stretch;gap:clamp(20px,3vw,46px);}
+.light .left{flex:1;display:flex;flex-direction:column;}
+.light .lamp{flex:1;display:flex;align-items:center;justify-content:flex-start;margin:8px 0;}
+.light .lamp svg{width:clamp(64px,8vw,104px);height:auto;transition:filter .6s,opacity .6s;}
+#scene.off .light .lamp svg{filter:grayscale(1) brightness(.7);opacity:.55;}
+.light .bigstate{font-family:'Boldonse','Pretendard',sans-serif;font-size:clamp(26px,3vw,40px);line-height:1;letter-spacing:-.02em;}
+.light .sub{font-size:13px;opacity:.6;margin-top:8px;font-weight:600;}
+.light .right{width:clamp(150px,18vw,230px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  border-left:1.5px solid var(--line);padding-left:clamp(16px,2.4vw,34px);}
+.switch{position:relative;width:clamp(116px,12vw,150px);height:clamp(60px,6.4vw,78px);border-radius:100px;border:none;cursor:pointer;
+  background:var(--orange);transition:background .45s var(--ease);padding:0;}
+.switch.is-off{background:#3a352f;}
+.switch .knob{position:absolute;top:50%;left:6px;width:calc(50% - 6px);height:calc(100% - 12px);border-radius:100px;background:var(--cream);
+  transform:translateY(-50%);transition:left .45s var(--ease),background .45s;}
+.switch.is-on .knob{left:calc(50% + 0px);}
+.switch .st{position:absolute;top:50%;transform:translateY(-50%);font-family:'Boldonse','Pretendard',sans-serif;font-size:12px;
+  color:var(--cream);opacity:.95;}
+.switch.is-on .st{right:16px;}
+.switch.is-off .st{left:16px;color:#cfc7bd;}
+.light .hint{font-family:'Boldonse','Pretendard',sans-serif;font-size:11px;letter-spacing:.1em;opacity:.5;text-transform:uppercase;}
+
+/* ===== TEMPERATURE ===== */
+.card.temp{justify-content:space-between;background:var(--tempc,#EDE0C8);}
+.temp .big{font-family:'Boldonse','Pretendard',sans-serif;font-size:clamp(54px,8vw,100px);line-height:.95;letter-spacing:-.04em;color:var(--ink);}
+.temp .big sup{font-size:.4em;vertical-align:super;opacity:.8;}
+.temp .mood{font-size:14px;font-weight:700;color:var(--ink);opacity:.7;margin-top:12px;}
+.temp .track{position:relative;height:6px;border-radius:100px;background:rgba(10,9,8,.18);margin-top:18px;cursor:ew-resize;touch-action:none;}
+.temp .track .fill{position:absolute;left:0;top:0;height:100%;border-radius:100px;background:var(--ink);opacity:.85;width:50%;}
+.temp .track .knob{position:absolute;top:50%;left:50%;width:26px;height:26px;border-radius:50%;background:var(--ink);
+  transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(10,9,8,.3);cursor:grab;}
+.temp .scaleRow{display:flex;justify-content:space-between;font-family:'Boldonse','Pretendard',sans-serif;font-size:11px;color:var(--ink);opacity:.5;margin-top:10px;}
+
+/* ===== HUMIDITY ===== */
+.card.humid{align-items:center;}
+.humid .gauge{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;}
+.humid .gauge svg{width:clamp(150px,17vw,210px);height:auto;display:block;transition:transform .5s var(--ease);}
+.humid .gauge:active svg{transform:scale(.98);}
+.humid .readout{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;}
+.humid .readout .n{font-family:'Boldonse','Pretendard',sans-serif;font-size:clamp(28px,3.4vw,46px);line-height:1;letter-spacing:-.03em;}
+.humid .readout .u{font-size:12px;font-weight:700;opacity:.55;margin-top:4px;}
+.gauge rect{transition:fill .35s var(--ease),opacity .35s;}
+
+/* ===== VENTILATION ===== */
+.card.air{align-items:center;cursor:pointer;}
+.air .fan{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center;}
+.air .fan svg{width:clamp(132px,15vw,188px);height:auto;transform-origin:50% 50%;
+  animation:spin var(--dur,4s) linear infinite;animation-play-state:var(--play,paused);}
+@keyframes spin{to{transform:rotate(360deg);}}
+.air .fanlabel{font-family:'Boldonse','Pretendard',sans-serif;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.02em;margin-top:6px;}
+.air .steps{display:flex;gap:6px;margin-top:14px;}
+.air .steps i{width:26px;height:5px;border-radius:100px;background:currentColor;opacity:.16;transition:opacity .3s,background .3s;}
+.air .steps i.on{opacity:1;background:var(--teal);}
+
+/* footer hint */
+.foot{margin-top:30px;font-size:13px;opacity:.55;font-weight:600;display:flex;align-items:center;gap:10px;}
+.foot .k{font-family:'Boldonse','Pretendard',sans-serif;font-size:11px;letter-spacing:.1em;border:1.4px solid var(--line);border-radius:6px;padding:3px 8px;opacity:.8;}
+
+@media(max-width:760px){
+  .grid{grid-template-columns:1fr;}
+  .card.light{flex-direction:column;}
+  .light .right{width:100%;border-left:none;border-top:1.5px solid var(--line);padding-left:0;padding-top:20px;flex-direction:row;justify-content:space-between;}
+}
+</style>
+</head>
+<body>
+<div id="grain"></div>
+
+<section id="scene">
+  <div class="wrap">
+    <span class="eyebrow">Home Control · 직접 만져보세요</span>
+    <h2>손끝으로<br>집의 <em>공기</em>를 바꾸세요</h2>
+
+    <div class="statusbar" id="statusbar">
+      <span class="pill" id="pillRoom"><span class="dot"></span><b>LIVING ROOM</b></span>
+      <span class="pill"><b id="pillTemp">23°</b></span>
+      <span class="pill"><b id="pillHum">습도 60%</b></span>
+      <span class="pill"><b id="pillFan">환기 꺼짐</b></span>
+    </div>
+
+    <div class="grid">
+
+      <!-- LIGHT — master -->
+      <article class="card light" id="cardLight">
+        <div class="left">
+          <div class="clabel"><span class="en">LIGHT</span><span class="ko">전등 · 마스터</span></div>
+          <div class="lamp" id="lampBox"></div>
+          <div>
+            <div class="bigstate" id="lightState">전체 켜짐</div>
+            <div class="sub" id="lightSub">거실 · 6개 기기가 깨어 있어요</div>
+          </div>
+        </div>
+        <div class="right">
+          <button class="switch is-on" id="lightSwitch" aria-label="전체 전등 토글">
+            <span class="st">ON</span>
+            <span class="knob"></span>
+          </button>
+          <span class="hint">tap to sleep</span>
+        </div>
+      </article>
+
+      <!-- TEMPERATURE -->
+      <article class="card temp dimmed" id="cardTemp">
+        <div class="clabel"><span class="en">CLIMATE</span><span class="ko">온도</span></div>
+        <div>
+          <div class="big"><span id="tempNum">23</span><sup>°C</sup></div>
+          <div class="mood" id="tempMood">적정 온도</div>
+        </div>
+        <div>
+          <div class="track" id="tempTrack">
+            <div class="fill" id="tempFill"></div>
+            <div class="knob" id="tempKnob"></div>
+          </div>
+          <div class="scaleRow"><span>16°</span><span>← 드래그 →</span><span>30°</span></div>
+        </div>
+      </article>
+
+      <!-- HUMIDITY -->
+      <article class="card humid dimmed" id="cardHumid">
+        <div class="clabel" style="width:100%"><span class="en">HUMIDITY</span><span class="ko">습도 · ↕ 드래그</span></div>
+        <div class="gauge" id="humGauge">
+          <div class="readout"><div class="n" id="humNum">60</div><div class="u">%RH</div></div>
+        </div>
+      </article>
+
+      <!-- VENTILATION -->
+      <article class="card air dimmed" id="cardAir">
+        <div class="clabel" style="width:100%"><span class="en">VENTILATION</span><span class="ko">환기 · 탭</span></div>
+        <div class="fan" id="fanBox"></div>
+        <div class="fanlabel" id="fanLabel">꺼짐</div>
+        <div class="steps" id="fanSteps"><i></i><i></i><i></i></div>
+      </article>
+
+    </div>
+
+    <div class="foot">
+      <span class="k">TIP</span>
+      <span id="footMsg">전등을 끄면 집 전체가 잠들어요. 다시 켜면 모든 컨트롤이 깨어납니다.</span>
+    </div>
+  </div>
+</section>
+
+<script src="intros/_logo.js"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const scene = $('#scene');
+
+  // ---------- state ----------
+  const S = { on:true, temp:23, hum:60, fan:0 };
+  const TMIN=16, TMAX=30;
+  const FAN_LABELS = ['꺼짐','약','중','강','자동'];
+  const FAN_DUR    = [0, 9, 5, 2.5, 4];   // seconds per rotation
+
+  // ---------- color helpers (flat solid lerp — no gradients) ----------
+  const hex = h => { h=h.replace('#',''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); };
+  const mix = (a,b,t)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`;};
+  function stops(arr,t){
+    t=Math.max(0,Math.min(1,t));
+    for(let i=0;i<arr.length-1;i++){
+      const [p0,c0]=arr[i],[p1,c1]=arr[i+1];
+      if(t<=p1) return mix(c0,c1,(t-p0)/((p1-p0)||1));
+    }
+    return arr[arr.length-1][1];
+  }
+  const TEMP_STOPS = [[0,'#00E5CC'],[0.5,'#EDE0C8'],[1,'#FD7726']]; // cool → neutral → warm
+  const HUM_COLOR  = [[0,'#FD7726'],[1,'#00E5CC']];                 // dry → humid
+
+  // ---------- LAMP + FAN art (reuse brand assets) ----------
+  $('#lampBox').innerHTML = `
+    <svg viewBox="0 0 100.926 148.866" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50.38" cy="133.99" rx="20.38" ry="14.87" fill="#FD7726"/>
+      <path d="M50.46 73.08C78.33 73.08 100.93 93.38 100.93 118.41C100.93 120.94 100.69 123.42 100.25 125.83C87.07 133.09 69.61 137.51 50.46 137.51C31.31 137.51 13.85 133.09 0.67 125.83C0.23 123.42 0 120.94 0 118.41C0 93.38 22.59 73.08 50.46 73.08Z" fill="#FFF9ED"/>
+      <path d="M37.71 68.79 L37.88 77.98 C38.12 80.36 43.98 82.14 50.97 81.94 C57.81 81.74 63.2 79.73 63.18 77.4 L63.01 68.37 C63.01 70.69 57.64 72.71 50.8 72.9 C43.82 73.1 37.96 71.33 37.71 68.94 Z" fill="#FD7726"/>
+      <ellipse cx="50.4" cy="68.4" rx="12.7" ry="4.6" fill="#FFF9ED"/>
+      <rect x="46" y="2" width="8.8" height="66" rx="4.4" fill="#FD7726"/>
+    </svg>`;
+
+  if (window.HORA) {
+    $('#fanBox').innerHTML = window.HORA.sunReal('#FD7726','fan');
+  } else {
+    $('#fanBox').textContent = '☀';
+  }
+  const fanSvg = $('#fanBox').querySelector('svg');
+
+  // ---------- HUMIDITY radial gauge (24 evenly-spaced rays) ----------
+  const NS='http://www.w3.org/2000/svg';
+  const RAYS=24;
+  const gsvg=document.createElementNS(NS,'svg');
+  gsvg.setAttribute('viewBox','-50 -50 100 100');
+  for(let i=0;i<RAYS;i++){
+    const g=document.createElementNS(NS,'g');
+    g.setAttribute('transform',`rotate(${i*(360/RAYS)})`);
+    const r=document.createElementNS(NS,'rect');
+    r.setAttribute('x','-2.1');r.setAttribute('y','-47');r.setAttribute('width','4.2');
+    r.setAttribute('height','19');r.setAttribute('rx','2.1');
+    g.appendChild(r);gsvg.appendChild(g);
+  }
+  $('#humGauge').insertBefore(gsvg, $('#humGauge').firstChild);
+  const humRects=[...gsvg.querySelectorAll('rect')];
+
+  // ---------- RENDER ----------
+  function render(){
+    // temperature
+    const tt=(S.temp-TMIN)/(TMAX-TMIN);
+    scene.style.setProperty('--tempc', stops(TEMP_STOPS, tt));
+    $('#tempNum').textContent=S.temp;
+    $('#tempFill').style.width=(tt*100)+'%';
+    $('#tempKnob').style.left=(tt*100)+'%';
+    $('#tempMood').textContent = S.temp<=19?'시원함' : S.temp>=26?'따뜻함' : '적정 온도';
+
+    // humidity
+    const lit=Math.round(S.hum/100*RAYS);
+    const hc=stops(HUM_COLOR, S.hum/100);
+    humRects.forEach((r,i)=>{
+      const on=i<lit;
+      r.setAttribute('fill', on?hc:'currentColor');
+      r.style.opacity = on?1:0.14;
+    });
+    $('#humNum').textContent=S.hum;
+
+    // ventilation
+    FAN_LABELS, fanSvg.style.setProperty('--dur', (FAN_DUR[S.fan]||4)+'s');
+    const spinning = S.on && S.fan>0;
+    fanSvg.style.setProperty('--play', spinning?'running':'paused');
+    fanSvg.querySelectorAll('path').forEach(p=>p.setAttribute('fill', S.fan===4?'#00E5CC':'#FD7726'));
+    $('#fanLabel').textContent=FAN_LABELS[S.fan];
+    $('#fanSteps').querySelectorAll('i').forEach((el,i)=> el.classList.toggle('on', S.fan>0 && (S.fan===4 || i<S.fan)) );
+
+    // status bar
+    $('#pillTemp').textContent=S.temp+'°';
+    $('#pillHum').textContent='습도 '+S.hum+'%';
+    $('#pillFan').textContent='환기 '+FAN_LABELS[S.fan];
+
+    // master power
+    scene.classList.toggle('off', !S.on);
+    ['#cardTemp','#cardHumid','#cardAir'].forEach(id=> $(id).classList.toggle('dimmed', !S.on));
+    const sw=$('#lightSwitch');
+    sw.classList.toggle('is-on',S.on); sw.classList.toggle('is-off',!S.on);
+    sw.querySelector('.st').textContent=S.on?'ON':'OFF';
+    $('#lightState').textContent=S.on?'전체 켜짐':'모두 꺼짐';
+    $('#lightSub').textContent=S.on?'거실 · 6개 기기가 깨어 있어요':'취침 모드 · 집이 잠들었어요';
+    $('#pillRoom').classList.toggle('sleep',!S.on);
+    $('#footMsg').textContent=S.on
+      ? '전등을 끄면 집 전체가 잠들어요. 다시 켜면 모든 컨트롤이 깨어납니다.'
+      : '집이 잠들었습니다 — 전등 스위치를 탭해 다시 깨워보세요.';
+  }
+
+  // ---------- INTERACTIONS ----------
+  // master light
+  function toggleLight(){ S.on=!S.on; render(); }
+  $('#lightSwitch').addEventListener('click', e=>{ e.stopPropagation(); toggleLight(); });
+
+  // generic pointer-drag mapper → returns 0..1 along an axis within element bounds
+  function drag(el, axis, onMove){
+    let active=false;
+    const calc=e=>{
+      const r=el.getBoundingClientRect();
+      let t = axis==='x' ? (e.clientX-r.left)/r.width
+                         : 1-(e.clientY-r.top)/r.height; // up = more
+      onMove(Math.max(0,Math.min(1,t)));
+    };
+    el.addEventListener('pointerdown',e=>{active=true;try{el.setPointerCapture(e.pointerId);}catch(_){}calc(e);});
+    el.addEventListener('pointermove',e=>{if(active)calc(e);});
+    el.addEventListener('pointerup',()=>active=false);
+    el.addEventListener('pointercancel',()=>active=false);
+  }
+
+  // temperature drag
+  drag($('#tempTrack'),'x', t=>{ if(!S.on)return; S.temp=Math.round(TMIN+t*(TMAX-TMIN)); render(); });
+
+  // humidity drag (vertical)
+  drag($('#humGauge'),'y', t=>{ if(!S.on)return; S.hum=Math.round(t*100); render(); });
+
+  // ventilation cycle
+  $('#cardAir').addEventListener('click', ()=>{ if(!S.on)return; S.fan=(S.fan+1)%5; render(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
